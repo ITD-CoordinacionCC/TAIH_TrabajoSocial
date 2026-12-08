@@ -1,0 +1,40 @@
+services:
+  # ---------- BD PRIMARIA (escrituras + Publisher + Distributor) ----------
+  sqlprimary:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    hostname: sqlprimary                 # <- @@SERVERNAME debe coincidir con esto
+    container_name: taih-sqlprimary
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=Admin_TAIH_2026!
+      - MSSQL_AGENT_ENABLED=true          # <- replicación necesita el SQL Agent
+    ports:
+      - "1433:1433"                       # app escribe aquí (Commands)
+    volumes:
+      - sqlprimary-data:/var/opt/mssql
+      - ./primary:/scripts
+    networks: [taih-net]
+
+  # ---------- BD RÉPLICA (lecturas + Subscriber) ----------
+  sqlreplica:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    hostname: sqlreplica
+    container_name: taih-sqlreplica
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=Admin_TAIH_2026!
+      - MSSQL_AGENT_ENABLED=true
+    ports:
+      - "1434:1433"                       # app lee aquí (Queries)
+    volumes:
+      - sqlreplica-data:/var/opt/mssql
+      - ./replica:/scripts
+    networks: [taih-net]
+
+volumes:
+  sqlprimary-data:
+  sqlreplica-data:
+
+networks:
+  taih-net:
+    driver: bridge
