@@ -7,4 +7,5 @@ public interface IRepositoryRead
     IDerechohabiencia Derechohabiencia { get; }
     ISolicitudes Solicitudes { get; }
     ICasos Casos { get; }
+    IEgreso Egreso { get; }                                                   // CU-44
 }

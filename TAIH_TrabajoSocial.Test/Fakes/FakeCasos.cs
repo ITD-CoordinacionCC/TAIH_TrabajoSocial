@@ -4,7 +4,6 @@ using TAIH_TrabajoSocial.Domain;
 namespace TAIH_TrabajoSocial.Test.Fakes;
 
 // Implementacion en memoria de ICasos: no toca BD ni SP.
-// Sirve para probar los handlers de forma aislada (unit test puro).
 public class FakeCasos : ICasos
 {
     private readonly List<CasoEntity> _casos;
@@ -18,6 +17,10 @@ public class FakeCasos : ICasos
 
     public Task<List<CasoEntity>> GetPorPaciente(int idPaciente)
         => Task.FromResult(_casos.Where(c => c.IdPaciente == idPaciente).ToList());
+
+    // nuevo miembro de ICasos (CU-14): para el test basta una lista vacia
+    public Task<List<HistorialEventoEntity>> GetHistorial(Guid caso)
+        => Task.FromResult(new List<HistorialEventoEntity>());
 
     public Task<RespuestaEntity?> Post(int idPaciente, string? episodio, string? origen, Guid? empleado)
         => Task.FromResult(_respuestaPost);

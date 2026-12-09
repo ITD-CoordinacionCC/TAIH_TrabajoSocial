@@ -15,4 +15,5 @@ public class RepositoryRead : IRepositoryRead
     public IDerechohabiencia Derechohabiencia => new Derechohabiencia(_db);
     public ISolicitudes Solicitudes => new Solicitudes(_db);
     public ICasos Casos => new Casos(_db);
+    public IEgreso Egreso => new Egreso(_db);
 }

@@ -17,6 +17,14 @@ public class Solicitudes : ISolicitudes
         return _db.GetData<SolicitudEntity>("get_solicitudes", p);
     }
 
+    // CU-06 — bandeja de un trabajador social (ordenada en el SP por prioridad y antiguedad).
+    public Task<List<SolicitudEntity>> GetBandeja(Guid empleado)
+    {
+        var p = new DynamicParameters();
+        p.Add("@empleado", empleado);
+        return _db.GetData<SolicitudEntity>("get_bandeja_x_empleado", p);
+    }
+
     public Task<RespuestaEntity?> Post(int idPaciente, string moduloOrigen, string? servicio, string? motivo,
                                        string prioridad, string? solicitante, string? ubicacion)
     {
