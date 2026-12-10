@@ -4,6 +4,9 @@
 --  DDL replication está en ON (default), así que la columna se replica sola
 --  a la réplica. Idempotente.
 -- ====================================================================
+SET QUOTED_IDENTIFIER ON;   -- requerido para el índice filtrado de abajo
+SET ANSI_NULLS ON;
+GO
 USE TAIH_TrabajoSocial;
 GO
 
