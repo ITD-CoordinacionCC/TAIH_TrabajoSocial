@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TAIH_TrabajoSocial.Application;
+using TAIH_TrabajoSocial.Domain;
 
 namespace TAIH_TrabajoSocial.Api.Controllers;
 
@@ -11,18 +12,19 @@ public class CasosController : ControllerBase
     private readonly IMediator _mediator;
     public CasosController(IMediator mediator) => _mediator = mediator;
 
-    // GET /api/casos/paciente/1001
     [HttpGet("paciente/{idPaciente:int}")]
     public async Task<IActionResult> GetPorPaciente(int idPaciente)
-        => Ok(await _mediator.Send(new ObtenerCasosQuery(idPaciente)));
+        => Ok(JsonApi.Many("caso", await _mediator.Send(new ObtenerCasosQuery(idPaciente))));
 
-    // POST /api/casos
+    [HttpGet("{caso:guid}/historial")]                   // CU-14
+    public async Task<IActionResult> GetHistorial(Guid caso)
+        => Ok(JsonApi.Many("historialEvento", await _mediator.Send(new ObtenerHistorialCasoQuery(caso))));
+
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] AbrirCasoCommand command)
-        => Ok(await _mediator.Send(command));
+        => Ok(JsonApi.One("respuesta", await _mediator.Send(command)));
 
-    // PATCH /api/casos
     [HttpPatch]
     public async Task<IActionResult> Patch([FromBody] ActualizarCasoCommand command)
-        => Ok(await _mediator.Send(command));
+        => Ok(JsonApi.One("respuesta", await _mediator.Send(command)));
 }

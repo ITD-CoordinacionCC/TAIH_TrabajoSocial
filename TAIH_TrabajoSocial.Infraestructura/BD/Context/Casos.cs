@@ -16,6 +16,14 @@ public class Casos : ICasos
         return _db.GetData<CasoEntity>("get_casos_x_paciente", p);
     }
 
+    // CU-14 — historial del caso (timeline unificado en el SP).
+    public Task<List<HistorialEventoEntity>> GetHistorial(Guid caso)
+    {
+        var p = new DynamicParameters();
+        p.Add("@caso", caso);
+        return _db.GetData<HistorialEventoEntity>("get_historial_x_caso", p);
+    }
+
     public Task<RespuestaEntity?> Post(int idPaciente, string? episodio, string? origen, Guid? empleado)
     {
         var p = new DynamicParameters();
