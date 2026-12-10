@@ -20,7 +20,7 @@ public sealed partial class TrabajoSocialController : ControllerBase
     public TrabajoSocialController(IMediator mediator) => this.mediator = mediator;
 
     private ActorTrabajoSocial? Actor => Guid.TryParse(User.FindFirst("empleado_uuid")?.Value, out var uuid)
-        && uuid != Guid.Empty ? new(uuid, User.IsInRole("CoordinadorTrabajoSocial")) : null;
+        && uuid != Guid.Empty ? new(uuid, User.IsInRole("TS_ADMIN")) : null;
 
     private async Task<IActionResult> Escribir(Guid? operacion,
         Func<ActorTrabajoSocial, Guid, IRequest<ResultadoEscritura>> solicitud, CancellationToken ct)
@@ -197,7 +197,7 @@ public sealed partial class TrabajoSocialController : ControllerBase
 
     // CU-47
     [HttpPatch("formatos-egreso-rn/{uuid:guid}/autorizacion")]
-    [Authorize(Roles = "CoordinadorTrabajoSocial")]
+    [Authorize(Roles = "TS_ADMIN")]
     public Task<IActionResult> AutorizarFormatoEgresoRn([FromHeader(Name = "Idempotency-Key")] Guid? operacion, Guid uuid, CancellationToken ct)
         => Escribir(operacion, (actor, clave) => new AutorizarFormatoEgresoRnCommand(clave, uuid, actor), ct);
 
@@ -274,7 +274,7 @@ public sealed partial class TrabajoSocialController : ControllerBase
         => Leer(filtro, actor => new EstudiosQuery(actor, filtro), ct);
 
     [HttpGet("estadisticas")]
-    [Authorize(Roles = "CoordinadorTrabajoSocial")]
+    [Authorize(Roles = "TS_ADMIN")]
     public Task<IActionResult> Estadisticas([FromQuery] FiltroConsulta filtro, [FromQuery] TipoReporte? tipo, CancellationToken ct)
         => tipo is null || filtro.Desde is null || filtro.Hasta is null || !Enum.IsDefined(tipo.Value)
             ? Task.FromResult<IActionResult>(BadRequest(new { mensaje = "Indica el reporte y el periodo" }))

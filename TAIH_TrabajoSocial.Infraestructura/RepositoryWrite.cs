@@ -16,6 +16,7 @@ public class RepositoryWrite : IRepositoryWrite
     public ICasos Casos => new Casos(_db);
     public IValoraciones Valoraciones => new Valoraciones(_db);
     public IEstudios Estudios => new Estudios(_db);
+    public ISolicitudesIntervencion SolicitudesIntervencion => new SolicitudesIntervencion(_db);
 
     // Recursos Humanos e Integración (Persona 3)
     public IEmpleadosEscritura Empleados => new Empleados(_db);

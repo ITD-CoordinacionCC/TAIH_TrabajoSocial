@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TAIH_TrabajoSocial.Application;
 using TAIH_TrabajoSocial.Infraestructura.Integracion;
@@ -10,7 +11,25 @@ public static class DependencyContainer
     {
         services.AddScoped<IRepositoryRead, RepositoryRead>();
         services.AddScoped<IRepositoryWrite, RepositoryWrite>();
-        services.AddScoped<IIntegracionExterna, IntegracionExterna>();   // stubs de integración (CU-32/33/35/36)
+        services.AddScoped<IIntegracionExterna, IntegracionExterna>();   // stubs simulados (CU-32/33/35/36)
+
+        // Token de servicio (para llamar a otros módulos con la llave común)
+        services.AddSingleton<ITokenServicio, TokenServicio>();
+
+        // Clientes HTTP reales (URLs en appsettings -> Externa:*)
+        services.AddHttpClient<IExpedienteClient, ExpedienteClient>((sp, c) =>
+        {
+            var url = sp.GetRequiredService<IConfiguration>()["Externa:ExpedienteUrl"];
+            if (!string.IsNullOrWhiteSpace(url)) c.BaseAddress = new Uri(url);
+            c.Timeout = TimeSpan.FromSeconds(5);
+        });
+        services.AddHttpClient<IQuirofanoClient, QuirofanoClient>((sp, c) =>
+        {
+            var url = sp.GetRequiredService<IConfiguration>()["Externa:QuirofanoUrl"];
+            if (!string.IsNullOrWhiteSpace(url)) c.BaseAddress = new Uri(url);
+            c.Timeout = TimeSpan.FromSeconds(5);
+        });
+
         return services;
     }
 }

@@ -32,6 +32,13 @@ public class Empleados : IEmpleadosLectura, IEmpleadosEscritura
         return _db.GetSingleData<PersonalEntity>(StoredProcedures.GetPersonalPorUuid, p);
     }
 
+    public Task<List<PersonalRolEntity>> GetPersonalPorRol(string? rol)
+    {
+        var p = new DynamicParameters();
+        p.Add("@rol", rol);
+        return _db.GetData<PersonalRolEntity>(StoredProcedures.GetPersonalPorRol, p);
+    }
+
     public Task<List<PersonalModuloEntity>> GetPorModulo(Guid area)
     {
         var p = new DynamicParameters();
