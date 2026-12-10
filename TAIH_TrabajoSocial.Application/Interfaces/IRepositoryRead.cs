@@ -7,4 +7,12 @@ public interface IRepositoryRead
     IDerechohabiencia Derechohabiencia { get; }
     ISolicitudes Solicitudes { get; }
     ICasos Casos { get; }
+
+    // Recursos Humanos e Integración (Persona 3)
+    IEmpleadosLectura Empleados { get; }
+    IOrganizacionLectura Organizacion { get; }
+    IJornadaLectura Jornada { get; }
+    IEventosLectura Eventos { get; }
+    IEstatusSocial EstatusSocial { get; }
+    ICatalogosLectura Catalogos { get; }
 }

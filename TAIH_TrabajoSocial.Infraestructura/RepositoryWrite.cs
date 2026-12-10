@@ -16,4 +16,11 @@ public class RepositoryWrite : IRepositoryWrite
     public ICasos Casos => new Casos(_db);
     public IValoraciones Valoraciones => new Valoraciones(_db);
     public IEstudios Estudios => new Estudios(_db);
+
+    // Recursos Humanos e Integración (Persona 3)
+    public IEmpleadosEscritura Empleados => new Empleados(_db);
+    public IOrganizacionEscritura Organizacion => new Organizacion(_db);
+    public IJornadaEscritura Jornada => new Jornada(_db);
+    public IEventosEscritura Eventos => new Eventos(_db);
+    public ICatalogosEscritura Catalogos => new Catalogos(_db);
 }
