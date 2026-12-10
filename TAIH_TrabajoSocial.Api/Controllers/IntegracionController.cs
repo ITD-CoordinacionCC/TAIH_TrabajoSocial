@@ -1,10 +1,11 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TAIH_TrabajoSocial.Application;
+using TAIH_TrabajoSocial.Domain;
 
 namespace TAIH_TrabajoSocial.Api.Controllers;
 
-// Integración: lo que CONSUMIMOS de otros módulos. Hoy responde datos SIMULADOS (stubs).
+// Integración: lo que CONSUMIMOS de otros módulos (hoy datos simulados).
 [ApiController]
 [Route("api/[controller]")]
 public class IntegracionController : ControllerBase
@@ -12,23 +13,28 @@ public class IntegracionController : ControllerBase
     private readonly IMediator _mediator;
     public IntegracionController(IMediator mediator) => _mediator = mediator;
 
-    // GET /api/integracion/paciente/1001                         (CU-32)
-    [HttpGet("paciente/{idPaciente:int}")]
+    [HttpGet("paciente/{idPaciente:int}")]                       // CU-32
     public async Task<IActionResult> DatosPaciente(int idPaciente)
-        => Ok(await _mediator.Send(new ObtenerDatosPacienteQuery(idPaciente)));
+    {
+        var dto = await _mediator.Send(new ObtenerDatosPacienteQuery(idPaciente));
+        return dto is null ? NotFound() : Ok(JsonApi.One("pacienteExterno", dto));
+    }
 
-    // GET /api/integracion/paciente/1001/clinica                 (CU-33)
-    [HttpGet("paciente/{idPaciente:int}/clinica")]
+    [HttpGet("paciente/{idPaciente:int}/clinica")]               // CU-33
     public async Task<IActionResult> InfoClinica(int idPaciente)
-        => Ok(await _mediator.Send(new ObtenerInfoClinicaQuery(idPaciente)));
+    {
+        var dto = await _mediator.Send(new ObtenerInfoClinicaQuery(idPaciente));
+        return dto is null ? NotFound() : Ok(JsonApi.One("infoClinica", dto));
+    }
 
-    // GET /api/integracion/paciente/1001/citas                   (CU-35)
-    [HttpGet("paciente/{idPaciente:int}/citas")]
+    [HttpGet("paciente/{idPaciente:int}/citas")]                 // CU-35
     public async Task<IActionResult> Citas(int idPaciente)
-        => Ok(await _mediator.Send(new ObtenerCitasQuery(idPaciente)));
+        => Ok(JsonApi.Many("cita", await _mediator.Send(new ObtenerCitasQuery(idPaciente))));
 
-    // GET /api/integracion/paciente/1001/programacion-quirurgica (CU-36)
-    [HttpGet("paciente/{idPaciente:int}/programacion-quirurgica")]
+    [HttpGet("paciente/{idPaciente:int}/programacion-quirurgica")] // CU-36
     public async Task<IActionResult> ProgramacionQuirurgica(int idPaciente)
-        => Ok(await _mediator.Send(new ObtenerProgramacionQuirurgicaQuery(idPaciente)));
+    {
+        var dto = await _mediator.Send(new ObtenerProgramacionQuirurgicaQuery(idPaciente));
+        return dto is null ? NotFound() : Ok(JsonApi.One("programacionQuirurgica", dto));
+    }
 }
