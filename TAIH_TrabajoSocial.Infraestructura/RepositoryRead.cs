@@ -4,7 +4,6 @@ using TAIH_TrabajoSocial.Infraestructura.BD.Context;
 
 namespace TAIH_TrabajoSocial.Infraestructura;
 
-// Resuelve TODO contra la RÉPLICA (cadena "Replica").
 public class RepositoryRead : IRepositoryRead
 {
     private readonly DatabaseConfig _db;
@@ -16,5 +15,4 @@ public class RepositoryRead : IRepositoryRead
     public ISolicitudes Solicitudes => new Solicitudes(_db);
     public ICasos Casos => new Casos(_db);
     public IEgreso Egreso => new Egreso(_db);
-    public IPersonal Personal => new Personal(_db);
 }

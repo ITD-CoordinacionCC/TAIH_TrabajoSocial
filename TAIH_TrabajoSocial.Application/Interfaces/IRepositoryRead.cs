@@ -8,5 +8,4 @@ public interface IRepositoryRead
     ISolicitudes Solicitudes { get; }
     ICasos Casos { get; }
     IEgreso Egreso { get; }
-    IPersonal Personal { get; }                 // QX-05
 }

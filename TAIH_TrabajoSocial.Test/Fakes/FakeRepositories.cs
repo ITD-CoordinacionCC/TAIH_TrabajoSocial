@@ -11,7 +11,6 @@ public class FakeRepositoryRead : IRepositoryRead
     public IDerechohabiencia Derechohabiencia => throw new NotImplementedException();
     public ISolicitudes Solicitudes => throw new NotImplementedException();
     public IEgreso Egreso => throw new NotImplementedException();
-    public IPersonal Personal => throw new NotImplementedException();   // nuevo miembro (QX-05)
 }
 
 public class FakeRepositoryWrite : IRepositoryWrite
