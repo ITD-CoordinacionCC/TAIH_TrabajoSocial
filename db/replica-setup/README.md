@@ -6,7 +6,7 @@ distribuye la demanda con CQRS.
 
 ```
   App .NET
-  ├── Commands (escritura) ──► sqlprimary  (localhost:1433)  ──┐  replicación
+  ├── Commands (escritura) ──► sqlprimary  (localhost:14330)  ──┐  replicación
   └── Queries  (lectura)   ──► sqlreplica  (localhost:1434)  ◄──┘  transaccional continua
 ```
 
@@ -76,7 +76,7 @@ docker exec taih-sqlreplica /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 
 Dos cadenas de conexión en `appsettings.json`:
 ```json
 "ConnectionStrings": {
-  "Primary": "Server=localhost,1433;Database=TAIH_TrabajoSocial;User Id=taih_app;Password=App_TAIH_2026!;TrustServerCertificate=True",
+  "Primary": "Server=localhost,14330;Database=TAIH_TrabajoSocial;User Id=taih_app;Password=App_TAIH_2026!;TrustServerCertificate=True",
   "Replica": "Server=localhost,1434;Database=TAIH_TrabajoSocial;User Id=taih_app;Password=App_TAIH_2026!;TrustServerCertificate=True"
 }
 ```

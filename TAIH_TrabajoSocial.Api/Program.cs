@@ -1,3 +1,4 @@
+using TAIH_TrabajoSocial.Api.TrabajoSocial;
 using TAIH_TrabajoSocial.Application;
 using TAIH_TrabajoSocial.Infraestructura;
 
@@ -8,6 +9,7 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(
             new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddTrabajoSocial();
 builder.Services.AddSwaggerGen();
 
 // Capas
