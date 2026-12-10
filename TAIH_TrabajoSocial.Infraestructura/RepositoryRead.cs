@@ -15,4 +15,12 @@ public class RepositoryRead : IRepositoryRead
     public ISolicitudes Solicitudes => new Solicitudes(_db);
     public ICasos Casos => new Casos(_db);
     public IEgreso Egreso => new Egreso(_db);
+
+    // Recursos Humanos e Integración (Persona 3)
+    public IEmpleadosLectura Empleados => new Empleados(_db);
+    public IOrganizacionLectura Organizacion => new Organizacion(_db);
+    public IJornadaLectura Jornada => new Jornada(_db);
+    public IEventosLectura Eventos => new Eventos(_db);
+    public IEstatusSocial EstatusSocial => new EstatusSocial(_db);
+    public ICatalogosLectura Catalogos => new Catalogos(_db);
 }

@@ -8,4 +8,11 @@ public interface IRepositoryWrite
     ICasos Casos { get; }
     IValoraciones Valoraciones { get; }
     IEstudios Estudios { get; }
+
+    // Recursos Humanos e Integración (Persona 3)
+    IEmpleadosEscritura Empleados { get; }
+    IOrganizacionEscritura Organizacion { get; }
+    IJornadaEscritura Jornada { get; }
+    IEventosEscritura Eventos { get; }
+    ICatalogosEscritura Catalogos { get; }
 }

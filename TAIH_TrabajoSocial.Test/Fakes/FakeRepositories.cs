@@ -11,6 +11,12 @@ public class FakeRepositoryRead : IRepositoryRead
     public IDerechohabiencia Derechohabiencia => throw new NotImplementedException();
     public ISolicitudes Solicitudes => throw new NotImplementedException();
     public IEgreso Egreso => throw new NotImplementedException();
+    public IEmpleadosLectura Empleados => throw new NotImplementedException();
+    public IOrganizacionLectura Organizacion => throw new NotImplementedException();
+    public IJornadaLectura Jornada => throw new NotImplementedException();
+    public IEventosLectura Eventos => throw new NotImplementedException();
+    public IEstatusSocial EstatusSocial => throw new NotImplementedException();
+    public ICatalogosLectura Catalogos => throw new NotImplementedException();
 }
 
 public class FakeRepositoryWrite : IRepositoryWrite
@@ -22,4 +28,9 @@ public class FakeRepositoryWrite : IRepositoryWrite
     public ISolicitudes Solicitudes => throw new NotImplementedException();
     public IValoraciones Valoraciones => throw new NotImplementedException();
     public IEstudios Estudios => throw new NotImplementedException();
+    public IEmpleadosEscritura Empleados => throw new NotImplementedException();
+    public IOrganizacionEscritura Organizacion => throw new NotImplementedException();
+    public IJornadaEscritura Jornada => throw new NotImplementedException();
+    public IEventosEscritura Eventos => throw new NotImplementedException();
+    public ICatalogosEscritura Catalogos => throw new NotImplementedException();
 }

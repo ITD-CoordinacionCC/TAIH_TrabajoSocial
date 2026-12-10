@@ -8,4 +8,12 @@ public interface IRepositoryRead
     ISolicitudes Solicitudes { get; }
     ICasos Casos { get; }
     IEgreso Egreso { get; }
+
+    // Recursos Humanos e Integración (Persona 3)
+    IEmpleadosLectura Empleados { get; }
+    IOrganizacionLectura Organizacion { get; }
+    IJornadaLectura Jornada { get; }
+    IEventosLectura Eventos { get; }
+    IEstatusSocial EstatusSocial { get; }
+    ICatalogosLectura Catalogos { get; }
 }
