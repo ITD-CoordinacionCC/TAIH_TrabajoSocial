@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TAIH_TrabajoSocial.Application;
+using TAIH_TrabajoSocial.Domain;
 
 namespace TAIH_TrabajoSocial.Api.Controllers;
 
@@ -15,7 +16,7 @@ public class OrganizacionController : ControllerBase
     // RH-03
     [HttpGet("areas")]
     public async Task<IActionResult> GetAreas([FromQuery] bool? activa)
-        => Ok(await _mediator.Send(new ObtenerAreasQuery(activa)));
+        => Ok(JsonApi.Many(TipoRecurso.Area, await _mediator.Send(new ObtenerAreasQuery(activa))));
 
     [HttpPost("areas")]
     public async Task<IActionResult> RegistrarArea([FromBody] RegistrarAreaCommand command)
@@ -28,7 +29,7 @@ public class OrganizacionController : ControllerBase
     // RH-02
     [HttpGet("puestos")]
     public async Task<IActionResult> GetPuestos([FromQuery] bool? activo)
-        => Ok(await _mediator.Send(new ObtenerPuestosQuery(activo)));
+        => Ok(JsonApi.Many(TipoRecurso.Puesto, await _mediator.Send(new ObtenerPuestosQuery(activo))));
 
     [HttpPost("puestos")]
     public async Task<IActionResult> RegistrarPuesto([FromBody] RegistrarPuestoCommand command)
@@ -40,7 +41,7 @@ public class OrganizacionController : ControllerBase
 
     [HttpGet("plazas")]
     public async Task<IActionResult> GetPlazas([FromQuery] Guid? puesto, [FromQuery] Guid? area)
-        => Ok(await _mediator.Send(new ObtenerPlazasQuery(puesto, area)));
+        => Ok(JsonApi.Many(TipoRecurso.Plaza, await _mediator.Send(new ObtenerPlazasQuery(puesto, area))));
 
     [HttpPost("plazas")]
     public async Task<IActionResult> RegistrarPlazas([FromBody] RegistrarPlazasCommand command)
@@ -49,7 +50,7 @@ public class OrganizacionController : ControllerBase
     // Roles y roles por módulo
     [HttpGet("roles")]
     public async Task<IActionResult> GetRoles()
-        => Ok(await _mediator.Send(new ObtenerRolesQuery()));
+        => Ok(JsonApi.Many(TipoRecurso.Rol, await _mediator.Send(new ObtenerRolesQuery())));
 
     [HttpPost("roles")]
     public async Task<IActionResult> RegistrarRol([FromBody] RegistrarRolCommand command)
@@ -57,7 +58,7 @@ public class OrganizacionController : ControllerBase
 
     [HttpGet("roles-modulo")]
     public async Task<IActionResult> GetRolesModulo([FromQuery] Guid? area)
-        => Ok(await _mediator.Send(new ObtenerRolesModuloQuery(area)));
+        => Ok(JsonApi.Many(TipoRecurso.RolModulo, await _mediator.Send(new ObtenerRolesModuloQuery(area))));
 
     [HttpPost("roles-modulo")]
     public async Task<IActionResult> AsignarRolModulo([FromBody] AsignarRolModuloCommand command)

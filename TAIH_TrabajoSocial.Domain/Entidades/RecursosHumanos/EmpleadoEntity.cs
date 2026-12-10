@@ -12,6 +12,8 @@ public class EmpleadoEntity
     public string? Rol { get; set; }
     public Guid AreaUuid { get; set; }
     public string? Area { get; set; }
+    public string? Especialidad { get; set; }
+    public string? CedulaProfesional { get; set; }
     public string? TipoContrato { get; set; }
     public DateTime FechaIngreso { get; set; }
     public DateTime? FechaBaja { get; set; }

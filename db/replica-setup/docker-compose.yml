@@ -9,7 +9,7 @@ services:
       - MSSQL_SA_PASSWORD=Admin_TAIH_2026!
       - MSSQL_AGENT_ENABLED=true          # <- replicación necesita el SQL Agent
     ports:
-      - "1433:1433"                       # app escribe aquí (Commands)
+      - "14330:1433"                      # app escribe aquí (Commands)
     volumes:
       - sqlprimary-data:/var/opt/mssql
       - ./primary:/scripts

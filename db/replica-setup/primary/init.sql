@@ -20,6 +20,8 @@ IF DB_ID('TAIH_TrabajoSocial') IS NULL
 GO
 USE TAIH_TrabajoSocial;
 GO
+SET QUOTED_IDENTIFIER ON;
+GO
 
 -- ====================================================================
 -- 2) RECURSOS HUMANOS  (primero: lo referencian paciente_ y ts_)

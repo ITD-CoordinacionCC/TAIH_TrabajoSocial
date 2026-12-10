@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TAIH_TrabajoSocial.Application;
+using TAIH_TrabajoSocial.Domain;
 
 namespace TAIH_TrabajoSocial.Api.Controllers;
 
@@ -15,5 +16,5 @@ public class EstatusSocialController : ControllerBase
     // GET /api/estatus-social/1001  -> siempre 200; "sin registro" no es error.
     [HttpGet("{idPaciente:int}")]
     public async Task<IActionResult> Get(int idPaciente)
-        => Ok(await _mediator.Send(new ObtenerEstatusSocialQuery(idPaciente)));
+        => Ok(JsonApi.One(TipoRecurso.EstatusSocial, await _mediator.Send(new ObtenerEstatusSocialQuery(idPaciente))));
 }

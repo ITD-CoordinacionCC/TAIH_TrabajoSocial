@@ -1,0 +1,9 @@
+using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace TAIH_TrabajoSocial.Domain.TrabajoSocial;
+
+public sealed class FirmarInformeSocialDto
+{
+    [Required] public string? Complemento { get; init; }
+}

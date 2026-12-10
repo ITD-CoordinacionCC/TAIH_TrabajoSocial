@@ -9,7 +9,9 @@ public record ActualizarEmpleadoCommand(
     string? Nombre,
     string? Curp,
     string? Contacto,
-    string? TipoContrato) : IRequest<RespuestaEntity?>;
+    string? TipoContrato,
+    string? Especialidad = null,
+    string? CedulaProfesional = null) : IRequest<RespuestaEntity?>;
 
 public class ActualizarEmpleadoHandler : IRequestHandler<ActualizarEmpleadoCommand, RespuestaEntity?>
 {
@@ -19,7 +21,7 @@ public class ActualizarEmpleadoHandler : IRequestHandler<ActualizarEmpleadoComma
     public Task<RespuestaEntity?> Handle(ActualizarEmpleadoCommand c, CancellationToken ct)
     {
         var empleado = c with { Curp = c.Curp?.Trim().ToUpperInvariant() };
-        var hayCambios = new[] { empleado.Nombre, empleado.Curp, empleado.Contacto, empleado.TipoContrato }
+        var hayCambios = new[] { empleado.Nombre, empleado.Curp, empleado.Contacto, empleado.TipoContrato, empleado.Especialidad, empleado.CedulaProfesional }
             .Any(valor => valor.TieneTexto());
         if (!hayCambios) return Respuestas.Invalida(MensajesValidacion.SinCambios);
         if (!empleado.Curp.EsCurpValida()) return Respuestas.Invalida(MensajesValidacion.CurpInvalida);

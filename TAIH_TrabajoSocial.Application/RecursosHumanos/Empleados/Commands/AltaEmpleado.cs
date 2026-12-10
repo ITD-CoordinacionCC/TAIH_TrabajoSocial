@@ -11,7 +11,9 @@ public record AltaEmpleadoCommand(
     Guid Puesto,
     Guid Area,
     string? TipoContrato,
-    DateTime FechaIngreso) : IRequest<RespuestaEntity?>;
+    DateTime FechaIngreso,
+    string? Especialidad = null,
+    string? CedulaProfesional = null) : IRequest<RespuestaEntity?>;
 
 public class AltaEmpleadoHandler : IRequestHandler<AltaEmpleadoCommand, RespuestaEntity?>
 {

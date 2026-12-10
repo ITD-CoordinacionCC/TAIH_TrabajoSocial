@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TAIH_TrabajoSocial.Application;
+using TAIH_TrabajoSocial.Domain;
 
 namespace TAIH_TrabajoSocial.Api.Controllers;
 
@@ -15,7 +16,7 @@ public class EventosController : ControllerBase
     // GET /api/eventos?tipo=Defuncion&procesado=false
     [HttpGet]
     public async Task<IActionResult> Get([FromQuery] string? tipo, [FromQuery] bool? procesado)
-        => Ok(await _mediator.Send(new ObtenerEventosQuery(tipo, procesado)));
+        => Ok(JsonApi.Many(TipoRecurso.Evento, await _mediator.Send(new ObtenerEventosQuery(tipo, procesado))));
 
     // POST /api/eventos  { idPaciente, tipo, moduloOrigen }
     [HttpPost]

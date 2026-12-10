@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TAIH_TrabajoSocial.Application;
+using TAIH_TrabajoSocial.Domain;
 
 namespace TAIH_TrabajoSocial.Api.Controllers;
 
@@ -15,32 +16,32 @@ public class EmpleadosController : ControllerBase
     // RH-01: GET /api/empleados?area=&estado=Activo
     [HttpGet]
     public async Task<IActionResult> Get([FromQuery] Guid? area, [FromQuery] string? estado)
-        => Ok(await _mediator.Send(new ObtenerEmpleadosQuery(area, estado)));
+        => Ok(JsonApi.Many(TipoRecurso.Empleado, await _mediator.Send(new ObtenerEmpleadosQuery(area, estado))));
 
     // RH-11: GET /api/empleados/{uuid}
     [HttpGet("{uuid:guid}")]
     public async Task<IActionResult> GetPorUuid(Guid uuid)
-        => this.ARespuestaHttp(await _mediator.Send(new ObtenerEmpleadoQuery(uuid)));
+        => this.ARecursoHttp(TipoRecurso.Empleado, await _mediator.Send(new ObtenerEmpleadoQuery(uuid)));
 
     // RH-12: GET /api/empleados/{uuid}/validacion?area=
     [HttpGet("{uuid:guid}/validacion")]
     public async Task<IActionResult> Validar(Guid uuid, [FromQuery] Guid? area)
-        => Ok(await _mediator.Send(new ValidarPersonalQuery(uuid, area)));
+        => Ok(JsonApi.One(TipoRecurso.ValidacionPersonal, await _mediator.Send(new ValidarPersonalQuery(uuid, area))));
 
     // RH-10: GET /api/empleados/modulo/{area}  (get_personal_x_modulo)
     [HttpGet("modulo/{area:guid}")]
     public async Task<IActionResult> GetPorModulo(Guid area)
-        => Ok(await _mediator.Send(new ObtenerPersonalModuloQuery(area)));
+        => Ok(JsonApi.Many(TipoRecurso.PersonalModulo, await _mediator.Send(new ObtenerPersonalModuloQuery(area))));
 
     // CU-45: GET /api/empleados/trabajadores-sociales?fecha=2026-12-09
     [HttpGet("trabajadores-sociales")]
     public async Task<IActionResult> GetTrabajadoresSociales([FromQuery] DateTime? fecha)
-        => Ok(await _mediator.Send(new ObtenerTrabajadoresSocialesQuery(fecha)));
+        => Ok(JsonApi.Many(TipoRecurso.TrabajadorSocial, await _mediator.Send(new ObtenerTrabajadoresSocialesQuery(fecha))));
 
     // RH-09: GET /api/empleados/{uuid}/movimientos
     [HttpGet("{uuid:guid}/movimientos")]
     public async Task<IActionResult> GetMovimientos(Guid uuid)
-        => Ok(await _mediator.Send(new ObtenerMovimientosQuery(uuid)));
+        => Ok(JsonApi.Many(TipoRecurso.Movimiento, await _mediator.Send(new ObtenerMovimientosQuery(uuid))));
 
     // RH-07: POST /api/empleados
     [HttpPost]

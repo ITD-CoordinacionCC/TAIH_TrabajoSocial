@@ -121,3 +121,21 @@ public class EmpleadosHandlersTests
         _lectura.Verify(l => l.GetTrabajadoresSociales(DateTime.Today), Times.Once);
     }
 }
+
+public class ObtenerPersonalHandlerTests
+{
+    [Fact]
+    public async Task QX05_ConsultaPersonalPorUuid()
+    {
+        var uuid = Guid.NewGuid();
+        var lectura = new Mock<IEmpleadosLectura>();
+        lectura.Setup(l => l.GetPersonal(uuid)).ReturnsAsync(new PersonalEntity { PersonalUuid = uuid, Activo = true });
+        var read = new Mock<IRepositoryRead>();
+        read.Setup(r => r.Empleados).Returns(lectura.Object);
+
+        var r = await new ObtenerPersonalHandler(read.Object).Handle(new ObtenerPersonalQuery(uuid), CancellationToken.None);
+
+        Assert.True(r!.Activo);
+        Assert.Equal(uuid, r.PersonalUuid);
+    }
+}

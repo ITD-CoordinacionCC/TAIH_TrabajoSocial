@@ -2,6 +2,8 @@
 
 Clean Architecture + **CQRS con MediatR** + **réplica** (lecturas → réplica, escrituras → primaria).
 
+Los flujos bajo `/api/trabajo-social` tienen una [guía de configuración, migraciones y rutas](db/trabajo-social/README.md).
+
 ## Proyectos
 - **TAIH_TrabajoSocial.Api** — controllers delgados; inyectan `IMediator` y hacen `Send`.
 - **TAIH_TrabajoSocial.Application** — CQRS: `Commands` / `Queries` + `Handlers`, e interfaces

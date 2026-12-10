@@ -16,6 +16,14 @@ public class Derechohabiencia : IDerechohabiencia
         return _db.GetData<DerechohabienciaEntity>("get_derechohabiencia", p);
     }
 
+    // Contrato Farmacia/Almacén: por UUID de paciente (Expediente).
+    public Task<DerechohabienciaExternaDto?> GetExternaPorUuid(Guid uuidExpediente)
+    {
+        var p = new DynamicParameters();
+        p.Add("@uuid_expediente", uuidExpediente);
+        return _db.GetSingleData<DerechohabienciaExternaDto>("get_derechohabiencia_x_uuid", p);
+    }
+
     public Task<RespuestaEntity?> Post(int idPaciente, string institucion, string? numeroAfiliacion, string estado, Guid? empleado)
     {
         var p = new DynamicParameters();

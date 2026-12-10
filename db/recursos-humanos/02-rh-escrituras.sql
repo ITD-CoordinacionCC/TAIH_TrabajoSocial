@@ -168,7 +168,9 @@ CREATE OR ALTER PROCEDURE dbo.post_empleado
     @puesto        UNIQUEIDENTIFIER,
     @area          UNIQUEIDENTIFIER,
     @tipo_contrato VARCHAR(50)      = NULL,
-    @fecha_ingreso DATE
+    @fecha_ingreso DATE,
+    @especialidad       VARCHAR(100) = NULL,
+    @cedula_profesional VARCHAR(30)  = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -185,8 +187,8 @@ BEGIN
     BEGIN SELECT '409' AS codigo, 'No hay plaza disponible para ese puesto en el área' AS mensaje; RETURN; END
     BEGIN TRY
         BEGIN TRAN;
-        INSERT INTO dbo.rh_empleado (nombre, curp, contacto, id_puesto, id_area, tipo_contrato, fecha_ingreso)
-        VALUES (@nombre, @curp, @contacto, @idPuesto, @idArea, @tipo_contrato, @fecha_ingreso);
+        INSERT INTO dbo.rh_empleado (nombre, curp, contacto, id_puesto, id_area, tipo_contrato, fecha_ingreso, especialidad, cedula_profesional)
+        VALUES (@nombre, @curp, @contacto, @idPuesto, @idArea, @tipo_contrato, @fecha_ingreso, @especialidad, @cedula_profesional);
         UPDATE dbo.rh_plaza SET ocupada = 1 WHERE id_plaza = @idPlaza;
         COMMIT;
         SELECT '201' AS codigo, 'Empleado dado de alta' AS mensaje;
@@ -206,7 +208,9 @@ CREATE OR ALTER PROCEDURE dbo.patch_empleado
     @nombre        VARCHAR(200) = NULL,
     @curp          VARCHAR(18)  = NULL,
     @contacto      VARCHAR(150) = NULL,
-    @tipo_contrato VARCHAR(50)  = NULL
+    @tipo_contrato VARCHAR(50)  = NULL,
+    @especialidad       VARCHAR(100) = NULL,
+    @cedula_profesional VARCHAR(30)  = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -218,7 +222,9 @@ BEGIN
     SET nombre        = COALESCE(@nombre, nombre),
         curp          = COALESCE(@curp, curp),
         contacto      = COALESCE(@contacto, contacto),
-        tipo_contrato = COALESCE(@tipo_contrato, tipo_contrato)
+        tipo_contrato = COALESCE(@tipo_contrato, tipo_contrato),
+        especialidad       = COALESCE(@especialidad, especialidad),
+        cedula_profesional = COALESCE(@cedula_profesional, cedula_profesional)
     WHERE uuid = @uuid;
     SELECT '200' AS codigo, 'Expediente actualizado' AS mensaje;
 END

@@ -6,6 +6,7 @@ public static class StoredProcedures
 {
     // Empleados
     public const string GetEmpleado = "get_empleado";
+    public const string GetPersonalPorUuid = "get_personal_x_uuid";
     public const string GetPersonalPorModulo = "get_personal_x_modulo";
     public const string GetValidarPersonal = "get_validar_personal";
     public const string GetMovimientos = "get_movimientos";

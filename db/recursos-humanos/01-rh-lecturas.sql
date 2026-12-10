@@ -21,6 +21,7 @@ BEGIN
     SELECT e.uuid, e.nombre, e.curp, e.contacto,
            pu.uuid AS puesto_uuid, pu.nombre AS puesto, r.nombre AS rol,
            a.uuid  AS area_uuid,   a.nombre  AS area,
+           e.especialidad, e.cedula_profesional,
            e.tipo_contrato, e.fecha_ingreso, e.fecha_baja, e.estado
     FROM dbo.rh_empleado e WITH (NOLOCK)
     INNER JOIN dbo.rh_puesto pu WITH (NOLOCK) ON e.id_puesto = pu.id_puesto
@@ -46,6 +47,32 @@ BEGIN
     INNER JOIN dbo.rh_rol    r  WITH (NOLOCK) ON pu.id_rol   = r.id_rol
     WHERE a.uuid = @area AND e.estado = 'Activo'
     ORDER BY e.nombre;
+END
+GO
+
+-- ---------- QX-05: validar una persona del personal (servicio para Quirófano) ----------
+-- Turno: el asignado para hoy; si no tiene, el más reciente.
+CREATE OR ALTER PROCEDURE dbo.get_personal_x_uuid
+    @uuid UNIQUEIDENTIFIER
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT e.uuid               AS personal_uuid,
+           e.nombre             AS nombre_completo,
+           pu.nombre            AS puesto,
+           e.especialidad,
+           e.cedula_profesional,
+           tur.turno,
+           CAST(CASE WHEN e.estado = 'Activo' THEN 1 ELSE 0 END AS BIT) AS activo
+    FROM dbo.rh_empleado e WITH (NOLOCK)
+    INNER JOIN dbo.rh_puesto pu WITH (NOLOCK) ON e.id_puesto = pu.id_puesto
+    OUTER APPLY (SELECT TOP 1 t.nombre AS turno
+                 FROM dbo.rh_asignacion_turno at WITH (NOLOCK)
+                 INNER JOIN dbo.rh_turno t WITH (NOLOCK) ON at.id_turno = t.id_turno
+                 WHERE at.id_empleado = e.id_empleado
+                 ORDER BY CASE WHEN at.fecha = CAST(SYSUTCDATETIME() AS DATE) THEN 0 ELSE 1 END,
+                          at.fecha DESC) tur
+    WHERE e.uuid = @uuid;
 END
 GO
 

@@ -25,6 +25,13 @@ public class Empleados : IEmpleadosLectura, IEmpleadosEscritura
         return _db.GetSingleData<EmpleadoEntity>(StoredProcedures.GetEmpleado, p);
     }
 
+    public Task<PersonalEntity?> GetPersonal(Guid uuid)
+    {
+        var p = new DynamicParameters();
+        p.Add("@uuid", uuid);
+        return _db.GetSingleData<PersonalEntity>(StoredProcedures.GetPersonalPorUuid, p);
+    }
+
     public Task<List<PersonalModuloEntity>> GetPorModulo(Guid area)
     {
         var p = new DynamicParameters();
@@ -64,6 +71,8 @@ public class Empleados : IEmpleadosLectura, IEmpleadosEscritura
         p.Add("@area", empleado.Area);
         p.Add("@tipo_contrato", empleado.TipoContrato);
         p.Add("@fecha_ingreso", empleado.FechaIngreso.Date);
+        p.Add("@especialidad", empleado.Especialidad);
+        p.Add("@cedula_profesional", empleado.CedulaProfesional);
         return _db.GetSingleData<RespuestaEntity>(StoredProcedures.PostEmpleado, p);
     }
 
@@ -75,6 +84,8 @@ public class Empleados : IEmpleadosLectura, IEmpleadosEscritura
         p.Add("@curp", empleado.Curp);
         p.Add("@contacto", empleado.Contacto);
         p.Add("@tipo_contrato", empleado.TipoContrato);
+        p.Add("@especialidad", empleado.Especialidad);
+        p.Add("@cedula_profesional", empleado.CedulaProfesional);
         return _db.GetSingleData<RespuestaEntity>(StoredProcedures.PatchEmpleado, p);
     }
 

@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TAIH_TrabajoSocial.Application;
+using TAIH_TrabajoSocial.Domain;
 
 namespace TAIH_TrabajoSocial.Api.Controllers;
 
@@ -14,7 +15,7 @@ public class CatalogosController : ControllerBase
 
     [HttpGet("prioridades")]
     public async Task<IActionResult> GetPrioridades()
-        => Ok(await _mediator.Send(new ObtenerPrioridadesQuery()));
+        => Ok(JsonApi.Many(TipoRecurso.Prioridad, await _mediator.Send(new ObtenerPrioridadesQuery())));
 
     [HttpPost("prioridades")]
     public async Task<IActionResult> RegistrarPrioridad([FromBody] RegistrarPrioridadCommand command)
@@ -26,7 +27,7 @@ public class CatalogosController : ControllerBase
 
     [HttpGet("niveles")]
     public async Task<IActionResult> GetNiveles()
-        => Ok(await _mediator.Send(new ObtenerNivelesQuery()));
+        => Ok(JsonApi.Many(TipoRecurso.NivelSocioeconomico, await _mediator.Send(new ObtenerNivelesQuery())));
 
     [HttpPost("niveles")]
     public async Task<IActionResult> RegistrarNivel([FromBody] RegistrarNivelCommand command)
