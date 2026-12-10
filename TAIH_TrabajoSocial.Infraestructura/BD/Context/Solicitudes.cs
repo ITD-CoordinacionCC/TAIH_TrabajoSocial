@@ -17,7 +17,6 @@ public class Solicitudes : ISolicitudes
         return _db.GetData<SolicitudEntity>("get_solicitudes", p);
     }
 
-    // CU-06 — bandeja de un trabajador social (ordenada en el SP por prioridad y antiguedad).
     public Task<List<SolicitudEntity>> GetBandeja(Guid empleado)
     {
         var p = new DynamicParameters();
@@ -47,5 +46,17 @@ public class Solicitudes : ISolicitudes
         p.Add("@empleado", empleado);
         p.Add("@respuesta", respuesta);
         return _db.GetSingleData<RespuestaEntity>("patch_solicitud", p);
+    }
+
+    // ENV-002 — canalización desde Consulta Externa
+    public Task<RespuestaEntity?> PostCanalizacion(Guid clavePaciente, string? servicioOrigen,
+                                                   string? motivo, string? prioridad)
+    {
+        var p = new DynamicParameters();
+        p.Add("@clave_paciente", clavePaciente);
+        p.Add("@servicio_origen", servicioOrigen);
+        p.Add("@motivo", motivo);
+        p.Add("@prioridad", prioridad);
+        return _db.GetSingleData<RespuestaEntity>("post_canalizacion", p);
     }
 }

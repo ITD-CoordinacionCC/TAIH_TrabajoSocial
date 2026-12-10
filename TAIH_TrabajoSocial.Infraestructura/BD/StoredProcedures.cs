@@ -7,6 +7,7 @@ public static class StoredProcedures
     // Empleados
     public const string GetEmpleado = "get_empleado";
     public const string GetPersonalPorUuid = "get_personal_x_uuid";
+    public const string GetPersonalPorRol = "get_personal_x_rol";
     public const string GetPersonalPorModulo = "get_personal_x_modulo";
     public const string GetValidarPersonal = "get_validar_personal";
     public const string GetMovimientos = "get_movimientos";
@@ -45,6 +46,8 @@ public static class StoredProcedures
     public const string PostEventoRecibido = "post_evento_recibido";
     public const string PatchEventoRecibido = "patch_evento_recibido";
     public const string GetEstatusSocial = "get_estatus_social";
+    public const string PostSolicitudIntervencion = "post_solicitud_intervencion";
+    public const string GetSolicitudIntervencionPorFolio = "get_solicitud_intervencion_x_folio";
 
     // Catálogos (CU-46)
     public const string GetPrioridades = "get_prioridades";

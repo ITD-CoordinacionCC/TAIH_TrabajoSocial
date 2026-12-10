@@ -8,6 +8,7 @@ public interface IRepositoryRead
     ISolicitudes Solicitudes { get; }
     ICasos Casos { get; }
     IEgreso Egreso { get; }
+    IExterna Externa { get; }                    // endpoints expuestos (identidad, derechohab, pacientes)
 
     // Recursos Humanos e Integración (Persona 3)
     IEmpleadosLectura Empleados { get; }

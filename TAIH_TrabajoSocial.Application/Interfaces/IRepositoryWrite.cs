@@ -8,6 +8,7 @@ public interface IRepositoryWrite
     ICasos Casos { get; }
     IValoraciones Valoraciones { get; }
     IEstudios Estudios { get; }
+    ISolicitudesIntervencion SolicitudesIntervencion { get; }   // intake de Piso/Urgencias (primaria)
 
     // Recursos Humanos e Integración (Persona 3)
     IEmpleadosEscritura Empleados { get; }

@@ -6,6 +6,7 @@ public static class TipoRecurso
     public const string Respuesta = "respuesta";
     public const string Empleado = "empleado";
     public const string Personal = "personal";
+    public const string SolicitudIntervencion = "solicitudIntervencion";
     public const string PersonalModulo = "personalModulo";
     public const string ValidacionPersonal = "validacionPersonal";
     public const string Movimiento = "movimiento";
