@@ -1,3 +1,4 @@
+using TAIH_TrabajoSocial.Api.TrabajoSocial;
 using TAIH_TrabajoSocial.Application;
 using TAIH_TrabajoSocial.Infraestructura;
 
@@ -5,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddTrabajoSocial();
 builder.Services.AddSwaggerGen();
 
 // Capas
