@@ -27,9 +27,9 @@ public class IntegracionController : ControllerBase
         return dto is null ? NotFound() : Ok(JsonApi.One("infoClinica", dto));
     }
 
-    [HttpGet("paciente/{idPaciente:int}/citas")]                 // CU-35
-    public async Task<IActionResult> Citas(int idPaciente)
-        => Ok(JsonApi.Many("cita", await _mediator.Send(new ObtenerCitasQuery(idPaciente))));
+    [HttpGet("paciente/{pacienteUuid:guid}/citas")]              // CU-35 (Consulta Externa, consumo REAL)
+    public async Task<IActionResult> Citas(Guid pacienteUuid)
+        => Ok(JsonApi.Many("cita", await _mediator.Send(new ObtenerCitasQuery(pacienteUuid))));
 
     [HttpGet("paciente/{idPaciente:int}/programacion-quirurgica")] // CU-36
     public async Task<IActionResult> ProgramacionQuirurgica(int idPaciente)
@@ -37,4 +37,8 @@ public class IntegracionController : ControllerBase
         var dto = await _mediator.Send(new ObtenerProgramacionQuirurgicaQuery(idPaciente));
         return dto is null ? NotFound() : Ok(JsonApi.One("programacionQuirurgica", dto));
     }
+
+    [HttpGet("paciente/{pacienteUuid:guid}/ubicacion")]          // CU-03/CU-06 (Piso, consumo REAL)
+    public async Task<IActionResult> Ubicacion(Guid pacienteUuid)
+        => Ok(JsonApi.Many("hospitalizacion", await _mediator.Send(new ObtenerUbicacionPacienteQuery(pacienteUuid))));
 }

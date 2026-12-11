@@ -29,6 +29,18 @@ public static class DependencyContainer
             if (!string.IsNullOrWhiteSpace(url)) c.BaseAddress = new Uri(url);
             c.Timeout = TimeSpan.FromSeconds(5);
         });
+        services.AddHttpClient<IPisoClient, PisoClient>((sp, c) =>
+        {
+            var url = sp.GetRequiredService<IConfiguration>()["Externa:PisoUrl"];
+            if (!string.IsNullOrWhiteSpace(url)) c.BaseAddress = new Uri(url);
+            c.Timeout = TimeSpan.FromSeconds(5);
+        });
+        services.AddHttpClient<IConsultaExternaClient, ConsultaExternaClient>((sp, c) =>
+        {
+            var url = sp.GetRequiredService<IConfiguration>()["Externa:ConsultaExternaUrl"];
+            if (!string.IsNullOrWhiteSpace(url)) c.BaseAddress = new Uri(url);
+            c.Timeout = TimeSpan.FromSeconds(5);
+        });
 
         return services;
     }
