@@ -41,12 +41,13 @@ public class CirugiaDto
 public class NotaSocialRequest
 {
     public string ModuloOrigen { get; set; } = "TS";
-    public string? FolioReferencia { get; set; }
+    public string? FolioReferencia { get; set; }                 // empieza con "TS-", máx. 30
     public Guid PacienteUuid { get; set; }
+    public string TipoDocumento { get; set; } = "NOTA_TRABAJO_SOCIAL";
     public Guid? AutorPersonalUuid { get; set; }
-    public DateTime FechaDocumento { get; set; }
+    public DateTime FechaDocumento { get; set; }                 // AAAA-MM-DD
     public string? Titulo { get; set; }
-    public object? Contenido { get; set; }
+    public string? Contenido { get; set; }
 }
 
 // Sobre JSON:API para parsear lo que devuelven los otros módulos.

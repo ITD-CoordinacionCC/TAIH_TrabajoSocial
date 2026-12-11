@@ -20,12 +20,7 @@ public class IntegracionController : ControllerBase
         return dto is null ? NotFound() : Ok(JsonApi.One("pacienteExterno", dto));
     }
 
-    [HttpGet("paciente/{idPaciente:int}/clinica")]               // CU-33
-    public async Task<IActionResult> InfoClinica(int idPaciente)
-    {
-        var dto = await _mediator.Send(new ObtenerInfoClinicaQuery(idPaciente));
-        return dto is null ? NotFound() : Ok(JsonApi.One("infoClinica", dto));
-    }
+    // CU-33 (info clínica) se retiró: Expediente acordó NO entregar datos clínicos a TS.
 
     [HttpGet("paciente/{pacienteUuid:guid}/citas")]              // CU-35 (Consulta Externa, consumo REAL)
     public async Task<IActionResult> Citas(Guid pacienteUuid)

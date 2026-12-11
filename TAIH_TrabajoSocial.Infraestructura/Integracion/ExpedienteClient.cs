@@ -40,9 +40,14 @@ public class ExpedienteClient : IExpedienteClient
     {
         try
         {
+            // Expediente espera el sobre JSON:API con type "documentoAdjunto".
+            var sobreReq = new SobreUno<NotaSocialRequest>
+            {
+                Data = new SobreData<NotaSocialRequest> { Type = "documentoAdjunto", Attributes = nota }
+            };
             using var req = new HttpRequestMessage(HttpMethod.Post, "/api/documentos-adjuntos")
             {
-                Content = JsonContent.Create(nota, options: Web)
+                Content = JsonContent.Create(sobreReq, options: Web)
             };
             var tk = _token.GenerarTokenServicio();
             if (!string.IsNullOrEmpty(tk))
