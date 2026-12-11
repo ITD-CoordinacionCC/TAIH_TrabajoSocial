@@ -1,0 +1,1979 @@
+[
+  {
+    "path": "piso/formatos-egreso-rn/{uuid}/pdf",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "quirofano/dictamen",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "required": true
+      },
+      {
+        "name": "cirugiaRef",
+        "location": "query",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 60
+      }
+    ]
+  },
+  {
+    "path": "orientaciones",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "dirigidoA",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 50
+      },
+      {
+        "name": "tema",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 120
+      },
+      {
+        "name": "contenido",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 1000
+      },
+      {
+        "name": "materialEntregado",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 200
+      }
+    ]
+  },
+  {
+    "path": "orientaciones",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "donadores",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "cirugiaRef",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 60
+      },
+      {
+        "name": "donadoresRequeridos",
+        "location": "body",
+        "type": "int32",
+        "required": true
+      },
+      {
+        "name": "fechaLimite",
+        "location": "body",
+        "type": "date-time",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "donadores",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "CirugiaRef",
+        "location": "query",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 60
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "donadores/{uuid}",
+    "method": "PATCH",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "fechaLimite",
+        "location": "body",
+        "type": "date-time",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "donadores/{gestion}/resultados",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "gestion",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "referencia",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 100
+      },
+      {
+        "name": "resultado",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "enum": [
+          "Apto",
+          "NoApto"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "donadores/{gestion}/resultados",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "CirugiaRef",
+        "location": "query",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 60
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      },
+      {
+        "name": "gestion",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "tramites",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "tipo",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 120
+      },
+      {
+        "name": "areaResponsable",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 120
+      },
+      {
+        "name": "fechaCompromiso",
+        "location": "body",
+        "type": "date-time",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "tramites",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "tramites/{uuid}",
+    "method": "PATCH",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "estado",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "enum": [
+          "EnGestion",
+          "Concluido",
+          "Rechazado"
+        ]
+      },
+      {
+        "name": "avance",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 500
+      }
+    ]
+  },
+  {
+    "path": "derivaciones",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "moduloDestino",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 80
+      },
+      {
+        "name": "motivo",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 500
+      },
+      {
+        "name": "prioridad",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "enum": [
+          "Normal",
+          "Alta",
+          "Urgente"
+        ]
+      },
+      {
+        "name": "destinoIntegrado",
+        "location": "body",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "derivaciones",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "derivaciones/{uuid}",
+    "method": "PATCH",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "estado",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "enum": [
+          "Confirmada",
+          "Rechazada"
+        ]
+      },
+      {
+        "name": "respuesta",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 500
+      }
+    ]
+  },
+  {
+    "path": "planes-egreso",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "fechaProbableAlta",
+        "location": "body",
+        "type": "date-time",
+        "required": true
+      },
+      {
+        "name": "necesidades",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 1000
+      },
+      {
+        "name": "acciones",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 1000
+      }
+    ]
+  },
+  {
+    "path": "planes-egreso",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "planes-egreso/{uuid}/apoyo",
+    "method": "PATCH",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "estado",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "enum": [
+          "ApoyoConfirmado",
+          "ConPendientes"
+        ]
+      },
+      {
+        "name": "pendientes",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 500
+      }
+    ]
+  },
+  {
+    "path": "seguimientos",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "tipo",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "enum": [
+          "Estancia",
+          "PostEgreso"
+        ]
+      },
+      {
+        "name": "medio",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 40
+      },
+      {
+        "name": "resultado",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 500
+      },
+      {
+        "name": "pendientes",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 500
+      },
+      {
+        "name": "proximoContacto",
+        "location": "body",
+        "type": "date-time"
+      },
+      {
+        "name": "revisionCitas",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 500
+      }
+    ]
+  },
+  {
+    "path": "seguimientos",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "quejas",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "paciente",
+        "location": "body",
+        "type": "int32"
+      },
+      {
+        "name": "tipoIncidente",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 80
+      },
+      {
+        "name": "areaInvolucrada",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 120
+      },
+      {
+        "name": "involucrados",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 250
+      },
+      {
+        "name": "anonima",
+        "location": "body",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "fechaIncidente",
+        "location": "body",
+        "type": "date-time",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "quejas",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "quejas/{uuid}/gestion",
+    "method": "PATCH",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "estado",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "enum": [
+          "EnAtencion",
+          "Resuelta"
+        ]
+      },
+      {
+        "name": "resolucion",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 1000
+      },
+      {
+        "name": "acciones",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 1000
+      },
+      {
+        "name": "comunicacion",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 500
+      },
+      {
+        "name": "escalada",
+        "location": "body",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "crisis",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "situacion",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 1000
+      },
+      {
+        "name": "involucrados",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 250
+      },
+      {
+        "name": "acompanamiento",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 500
+      },
+      {
+        "name": "acuerdos",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 500
+      },
+      {
+        "name": "proximoContacto",
+        "location": "body",
+        "type": "date-time"
+      }
+    ]
+  },
+  {
+    "path": "crisis",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "contactos-familiares",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "medio",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 40
+      },
+      {
+        "name": "fechaAccion",
+        "location": "body",
+        "type": "date-time",
+        "required": true
+      },
+      {
+        "name": "resultadoContacto",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 500
+      },
+      {
+        "name": "familiarResponsable",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 200
+      },
+      {
+        "name": "datosContacto",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 250
+      }
+    ]
+  },
+  {
+    "path": "contactos-familiares",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "identificaciones",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "situacion",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 1000
+      },
+      {
+        "name": "acuerdos",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 500
+      },
+      {
+        "name": "identidadConfirmadaRef",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 200
+      }
+    ]
+  },
+  {
+    "path": "identificaciones",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "avisos-autoridad",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "tipoCaso",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 80
+      },
+      {
+        "name": "autoridad",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 120
+      },
+      {
+        "name": "fechaHora",
+        "location": "body",
+        "type": "date-time",
+        "required": true
+      },
+      {
+        "name": "medio",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 60
+      },
+      {
+        "name": "numeroOficio",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 60
+      },
+      {
+        "name": "quienRecibe",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 200
+      },
+      {
+        "name": "oficioRef",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 200
+      }
+    ]
+  },
+  {
+    "path": "avisos-autoridad",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "avisos-autoridad/{uuid}",
+    "method": "PATCH",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "respuesta",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 500
+      }
+    ]
+  },
+  {
+    "path": "defunciones",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "situacion",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 1000
+      },
+      {
+        "name": "acompanamiento",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 500
+      },
+      {
+        "name": "acuerdos",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 500
+      }
+    ]
+  },
+  {
+    "path": "defunciones",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "planes-egreso/{uuid}/sin-red",
+    "method": "PATCH",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "estado",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "enum": [
+          "ApoyoConfirmado",
+          "ConPendientes"
+        ]
+      },
+      {
+        "name": "pendientes",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 500
+      },
+      {
+        "name": "alternativaInterna",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 500
+      },
+      {
+        "name": "traslado",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 500
+      },
+      {
+        "name": "fechaEgreso",
+        "location": "body",
+        "type": "date-time"
+      }
+    ]
+  },
+  {
+    "path": "informes",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "complemento",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 1
+      }
+    ]
+  },
+  {
+    "path": "informes",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "notas-sociales",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "paciente",
+        "location": "body",
+        "type": "int32",
+        "required": true
+      },
+      {
+        "name": "tipo",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "enum": [
+          "TrabajoSocial",
+          "EstudioSocioeconomico",
+          "Clasificacion",
+          "Informe",
+          "Cierre",
+          "ContactoFamiliar",
+          "EgresoRn"
+        ]
+      },
+      {
+        "name": "contenido",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 1
+      }
+    ]
+  },
+  {
+    "path": "notas-sociales",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "validaciones-prequirurgicas",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "paciente",
+        "location": "body",
+        "type": "int32",
+        "required": true
+      },
+      {
+        "name": "cirugiaRef",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 60
+      },
+      {
+        "name": "clasificacionVigente",
+        "location": "body",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "insumosGestionados",
+        "location": "body",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "familiarResponsable",
+        "location": "body",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "motivos",
+        "location": "body",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 500
+      }
+    ]
+  },
+  {
+    "path": "validaciones-prequirurgicas",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "CirugiaRef",
+        "location": "query",
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 60
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "formatos-egreso-rn",
+    "method": "POST",
+    "fields": [
+      {
+        "name": "pacienteMadre",
+        "location": "body",
+        "type": "int32",
+        "required": true
+      },
+      {
+        "name": "pacienteBebe",
+        "location": "body",
+        "type": "int32",
+        "required": true
+      },
+      {
+        "name": "solicitadoPor",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 50
+      },
+      {
+        "name": "quienRecibe",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 0,
+        "maxLength": 200
+      }
+    ]
+  },
+  {
+    "path": "formatos-egreso-rn",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "informes/{uuid}/firma",
+    "method": "PATCH",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "complemento",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "minLength": 1
+      }
+    ]
+  },
+  {
+    "path": "formatos-egreso-rn/{uuid}/firma",
+    "method": "PATCH",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "formatos-egreso-rn/{uuid}/autorizacion",
+    "method": "PATCH",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "estudios",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      }
+    ]
+  },
+  {
+    "path": "estadisticas",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "Uuid",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Caso",
+        "location": "query",
+        "type": "uuid"
+      },
+      {
+        "name": "Paciente",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Desde",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Hasta",
+        "location": "query",
+        "type": "date-time"
+      },
+      {
+        "name": "Offset",
+        "location": "query",
+        "type": "int32",
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      {
+        "name": "Limite",
+        "location": "query",
+        "type": "int32",
+        "minimum": 1,
+        "maximum": 200
+      },
+      {
+        "name": "tipo",
+        "location": "query",
+        "type": "string",
+        "enum": [
+          "Apoyos",
+          "Solicitudes",
+          "MedicoLegales",
+          "NivelSocioeconomico",
+          "Carga"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "informes/{uuid}/pdf",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "estudios/{uuid}/pdf",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "formatos-egreso-rn/{uuid}/pdf",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "derivaciones/{uuid}/pdf",
+    "method": "GET",
+    "fields": [
+      {
+        "name": "uuid",
+        "location": "path",
+        "type": "uuid",
+        "required": true
+      }
+    ]
+  }
+]

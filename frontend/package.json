@@ -1,0 +1,26 @@
+{
+  "name": "taih-trabajo-social-web",
+  "private": true,
+  "scripts": {
+    "start": "ng serve --host 127.0.0.1",
+    "build": "ng build",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@angular/common": "21.2.17",
+    "@angular/compiler": "21.2.17",
+    "@angular/core": "21.2.17",
+    "@angular/forms": "21.2.17",
+    "@angular/platform-browser": "21.2.17",
+    "@microsoft/signalr": "^8.0.7",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "21.2.18",
+    "@angular/cli": "21.2.18",
+    "@angular/compiler-cli": "21.2.17",
+    "@playwright/test": "^1.66.0",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,194 @@
+<div class="shell">
+  <aside class="sidebar" [class.open]="mobileNav()" aria-label="Navegación de Trabajo Social">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✚</span><div><strong>TAIH</strong><small>Trabajo Social</small></div></div>
+    <nav>
+      @for (group of groups; track group.title) {
+        <section class="nav-group">
+          <h2>{{ group.title }}</h2>
+          @for (item of group.items; track item[0]) {
+            <button type="button" [class.current]="selected() === item[0]"
+              [attr.aria-current]="selected() === item[0] ? 'page' : null" (click)="navigate(item[0])">
+              <span class="nav-icon" [attr.data-icon]="item[2]" aria-hidden="true"></span><span>{{ item[1] }}</span>
+            </button>
+          }
+        </section>
+      }
+    </nav>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="top-left">
+        <button type="button" class="menu ghost" [attr.aria-expanded]="mobileNav()" (click)="mobileNav.set(!mobileNav())">Menú</button>
+        <span>Trabajo Social</span><span class="slash" aria-hidden="true">/</span><strong>{{ title }}</strong>
+      </div>
+      <div class="top-right">
+        @if (connection() !== 'idle') {
+          <span class="status" [class.offline]="connection() === 'error'">
+            <i></i>{{ connection() === 'online' ? 'API conectada' : 'API sin conexión' }}
+          </span>
+        }
+        <button type="button" class="ghost" (click)="session.showModal()">{{ token() ? 'Token configurado' : 'Configurar acceso' }}</button>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <section class="page-heading">
+        <h1>{{ title }}</h1>
+        <button type="button" class="secondary" (click)="caseDialog.showModal()">Buscar caso</button>
+      </section>
+      @if (caseUuid()) {
+        <div class="case-context"><span>Caso seleccionado <strong>{{ caseUuid() }}</strong></span>
+          <button type="button" class="ghost" (click)="clearCase()">Quitar caso</button>
+        </div>
+      }
+
+      <div class="panel">
+        <nav class="tabs" aria-label="Operaciones">
+          @for (operation of available; track operation.method + operation.path) {
+            <button type="button" [class.active]="active() === operation" [disabled]="loading()"
+              [attr.aria-pressed]="active() === operation" (click)="choose(operation)">{{ action(operation) }}</button>
+          }
+        </nav>
+        <form #operationForm="ngForm" (ngSubmit)="operationForm.valid && submit()" class="operation-form">
+          <div class="section-heading">
+            <h2>{{ action(active()) }}</h2>
+            @if (active().method !== 'GET') { <p>Los campos marcados con * son obligatorios.</p> }
+          </div>
+          <div class="fields">
+            @for (field of active().fields; track field.name) {
+              @if (field.name.toLowerCase() !== 'offset') {
+                <label [class.wide]="(field.maxLength ?? 0) >= 500">
+                  <span>{{ label(field.name) }}@if (field.required) { <span class="required"> *</span> }</span>
+                  @if (field.enum || field.type === 'boolean') {
+                    <select [name]="field.name" [attr.name]="field.name" [(ngModel)]="values[field.name]" [required]="!!field.required" [disabled]="loading()">
+                      <option [ngValue]="''">Seleccionar</option>
+                      @if (field.type === 'boolean') {
+                        <option [ngValue]="true">Sí</option><option [ngValue]="false">No</option>
+                      } @else {
+                        @for (option of field.enum; track option) {
+                          <option [ngValue]="option">{{ label(display(option)) }}</option>
+                        }
+                      }
+                    </select>
+                  } @else if ((field.maxLength ?? 0) >= 500) {
+                    <textarea [name]="field.name" [attr.name]="field.name" [(ngModel)]="values[field.name]" [required]="!!field.required"
+                      [attr.maxlength]="field.maxLength" [disabled]="loading()" rows="3"></textarea>
+                  } @else if (inputType(field) === 'number') {
+                    <input type="number" [name]="field.name" [attr.name]="field.name" [(ngModel)]="values[field.name]" [required]="!!field.required"
+                      [min]="field.minimum ?? 0" [max]="field.maximum ?? null" [disabled]="loading()" step="1">
+                  } @else {
+                    <input [type]="inputType(field)" [name]="field.name" [attr.name]="field.name" [(ngModel)]="values[field.name]" [required]="!!field.required"
+                      [attr.minlength]="field.minLength ?? null" [attr.maxlength]="field.maxLength ?? null" [disabled]="loading()">
+                  }
+                </label>
+              }
+            }
+          </div>
+          <div class="form-actions">
+            @if (canStartNew) { <button type="button" class="secondary" (click)="newOperation()">Preparar otro registro</button> }
+            <button type="submit" class="primary" [disabled]="loading() || !operationForm.valid">
+              {{ loading() ? 'Procesando…' : active().path.endsWith('/pdf') ? 'Descargar PDF' : active().method === 'GET' ? 'Consultar' : 'Guardar' }}
+            </button>
+          </div>
+          @if (message(); as feedback) {
+            <div class="notice" [class.error]="feedback.error" [attr.role]="feedback.error ? 'alert' : 'status'">{{ feedback.text }}</div>
+          }
+        </form>
+      </div>
+
+      @if (active().method === 'GET' && !active().path.endsWith('/pdf')) {
+        <section class="panel results" aria-label="Resultados">
+          <div class="results-heading"><h2>Resultados</h2>
+            @if (result(); as rows) { <span>{{ rows.length }} {{ rows.length === 1 ? 'registro' : 'registros' }}</span> }
+          </div>
+          @if (result(); as rows) {
+            @if (rows.length) {
+              <div class="table-scroll"><table>
+                <thead><tr>@for (column of columns; track column) { <th scope="col">{{ label(column) }}</th> }<th scope="col">Acciones</th></tr></thead>
+                <tbody>
+                  @for (row of rows; track $index) {
+                    <tr>
+                      @for (column of columns; track column) { <td><span [class.folio]="column === 'uuid'">{{ display(row[column]) }}</span></td> }
+                      <td><button type="button" class="text-button" (click)="selectedRow.set(row); detail.showModal()">Ver detalle</button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table></div>
+            } @else {
+              <p class="empty">No hay registros con estos filtros.</p>
+            }
+            @if (paginated && (offset > 0 || rows.length >= limit)) {
+              <div class="pagination"><button type="button" class="secondary" [disabled]="offset === 0 || loading()" (click)="page(-1)">Anterior</button>
+                <span>Página {{ offset / limit + 1 }}</span>
+                <button type="button" class="secondary" [disabled]="rows.length < limit || loading()" (click)="page(1)">Siguiente</button>
+              </div>
+            }
+          } @else {
+            <p class="empty">{{ loading() ? 'Buscando registros…' : 'Ejecuta una consulta para ver los registros.' }}</p>
+          }
+        </section>
+      }
+    </main>
+  </div>
+</div>
+
+@if (notificaciones().length) {
+  <div class="toasts" aria-live="polite" aria-label="Notificaciones en tiempo real">
+    @for (n of notificaciones(); track n.id) {
+      <div class="toast" [class.aviso]="n.tipo === 'aviso'">
+        <span class="toast-icon" aria-hidden="true">{{ n.tipo === 'aviso' ? '⚑' : '✚' }}</span>
+        <div class="toast-body">
+          <strong>{{ n.resumen }}</strong>
+          <small>{{ n.modulo }}@if (n.folio) { · {{ n.folio }} } · {{ display(n.fecha) }}</small>
+        </div>
+        <button type="button" class="toast-close" aria-label="Descartar" (click)="descartarNotificacion(n.id)">×</button>
+      </div>
+    }
+  </div>
+}
+
+<dialog #session aria-labelledby="session-title" (close)="tokenInput = ''">
+  <div class="dialog-title"><h2 id="session-title">Acceso al módulo</h2><button type="button" class="ghost close" aria-label="Cerrar" (click)="session.close()">×</button></div>
+  <p>Si Seguridad usa tokens de acceso, pega el token emitido para tu cuenta. Se borra al recargar la página.</p>
+  <form (ngSubmit)="saveToken(); session.close()">
+    <label><span>Token de acceso</span><input type="password" name="token" [(ngModel)]="tokenInput" autocomplete="off" required></label>
+    <div class="form-actions">
+      @if (token()) { <button type="button" class="secondary" (click)="clearToken(); session.close()">Quitar token</button> }
+      <button type="submit" class="primary" [disabled]="!tokenInput.trim()">Usar token</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog #caseDialog aria-labelledby="case-title">
+  <div class="dialog-title"><h2 id="case-title">Buscar caso</h2><button type="button" class="ghost close" aria-label="Cerrar" (click)="caseDialog.close()">×</button></div>
+  <form #caseForm="ngForm" (ngSubmit)="caseForm.valid && findCases()" class="case-search">
+    <label><span>ID del paciente</span><input type="number" name="patientId" [(ngModel)]="patientId" min="1" step="1" required></label>
+    <button type="submit" class="primary" [disabled]="caseLoading() || !caseForm.valid">{{ caseLoading() ? 'Buscando…' : 'Buscar' }}</button>
+  </form>
+  @if (caseMessage()) { <p role="alert" class="notice error">{{ caseMessage() }}</p> }
+  @if (caseResults(); as cases) {
+    @for (row of cases; track $index) {
+      <div class="case-result"><div><strong>{{ display(row['estado']) }}</strong><small>{{ display(row['uuid']) }}</small></div>
+        <button type="button" class="secondary" (click)="selectCase(row); caseDialog.close()">Seleccionar</button>
+      </div>
+    } @empty { <p>No hay casos para este paciente.</p> }
+  }
+</dialog>
+
+<dialog #detail aria-labelledby="detail-title" class="detail-dialog">
+  <div class="dialog-title"><h2 id="detail-title">Detalle del registro</h2><button type="button" class="ghost close" aria-label="Cerrar" (click)="detail.close()">×</button></div>
+  @if (selectedRow(); as row) {
+    <dl>@for (entry of entries(row); track entry[0]) { <dt>{{ label(entry[0]) }}</dt><dd>{{ display(entry[1]) }}</dd> }</dl>
+    @if (row['uuid']) {
+      <div class="form-actions">
+        @for (operation of available; track operation.method + operation.path) {
+          @if (operation !== active() && (operation.path.includes('{uuid}') ||
+              (operation.path.includes('{gestion}') && active().path === 'donadores'))) {
+            <button type="button" class="secondary" (click)="choose(operation, row); detail.close()">{{ action(operation) }}</button>
+          }
+        }
+      </div>
+    }
+  }
+</dialog>
