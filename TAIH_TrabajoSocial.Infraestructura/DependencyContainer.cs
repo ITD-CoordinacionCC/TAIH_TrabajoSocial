@@ -41,6 +41,12 @@ public static class DependencyContainer
             if (!string.IsNullOrWhiteSpace(url)) c.BaseAddress = new Uri(url);
             c.Timeout = TimeSpan.FromSeconds(5);
         });
+        services.AddHttpClient<IAlmacenClient, AlmacenClient>((sp, c) =>
+        {
+            var url = sp.GetRequiredService<IConfiguration>()["Externa:AlmacenUrl"];
+            if (!string.IsNullOrWhiteSpace(url)) c.BaseAddress = new Uri(url);
+            c.Timeout = TimeSpan.FromSeconds(5);
+        });
 
         return services;
     }
