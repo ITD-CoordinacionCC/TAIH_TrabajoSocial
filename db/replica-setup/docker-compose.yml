@@ -31,6 +31,28 @@ services:
       - ./replica:/scripts
     networks: [taih-net]
 
+  # ---------- API Trabajo Social (.NET 10) ----------
+  api:
+    build:
+      context: ../..            # raíz del repo (ahí viven el Dockerfile y el .sln)
+      dockerfile: Dockerfile
+    container_name: taih-ts-api
+    depends_on: [sqlprimary, sqlreplica]
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development   # Swagger prendido para la demo; auth http (RequireHttpsMetadata=false)
+      - ASPNETCORE_URLS=http://+:5080
+      # La API habla con las BD por NOMBRE DE SERVICIO en la red interna (puerto 1433, no el del host).
+      - ConnectionStrings__Primary=Server=sqlprimary,1433;Database=TAIH_TrabajoSocial;User Id=taih_app;Password=App_TAIH_2026!;TrustServerCertificate=True;MultipleActiveResultSets=True
+      - ConnectionStrings__Replica=Server=sqlreplica,1433;Database=TAIH_TrabajoSocial;User Id=taih_app;Password=App_TAIH_2026!;TrustServerCertificate=True;MultipleActiveResultSets=True
+      # --- Seguridad: listo para cuando publiquen la URL de red (descomenta y llena) ---
+      - Auth__ClientId=ts-backend
+      # - Auth__Authority=http://<IP-SEGURIDAD>:5089
+      # - Auth__TokenUrl=http://<IP-SEGURIDAD>:5089/connect/token
+      # - Auth__ClientSecret=<secreto de secretos\cliente-ts-backend.txt — por env, NUNCA en git>
+    ports:
+      - "5080:5080"             # otros equipos te pegan en http://<TU-IP>:5080
+    networks: [taih-net]
+
 volumes:
   sqlprimary-data:
   sqlreplica-data:

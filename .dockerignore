@@ -1,0 +1,9 @@
+# No mandar basura al build (más rápido y evita copiar binarios locales)
+**/bin/
+**/obj/
+.git/
+.gitignore
+.vs/
+*.user
+db/
+**/*.md
