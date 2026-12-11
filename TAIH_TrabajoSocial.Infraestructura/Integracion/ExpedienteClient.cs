@@ -36,7 +36,7 @@ public class ExpedienteClient : IExpedienteClient
         catch { return null; }   // Expediente no disponible
     }
 
-    public async Task<Guid?> EnviarNotaSocial(NotaSocialRequest nota)
+    public async Task<string?> EnviarNotaSocial(NotaSocialRequest nota)
     {
         try
         {
@@ -60,5 +60,6 @@ public class ExpedienteClient : IExpedienteClient
         catch { return null; }
     }
 
-    private sealed class DocumentoResp { public Guid FolioDocumento { get; set; } }
+    // Expediente devuelve el folio como texto, ej. "EXP-2026-000017" (no es un Guid).
+    private sealed class DocumentoResp { public string? FolioDocumento { get; set; } }
 }

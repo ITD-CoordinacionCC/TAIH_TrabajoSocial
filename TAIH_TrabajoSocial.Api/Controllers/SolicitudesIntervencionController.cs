@@ -71,4 +71,25 @@ public class SolicitudesIntervencionController : ControllerBase
         };
         return Ok(JsonApi.One(TipoRecurso.SolicitudIntervencion, dto));
     }
+
+    // PATCH /api/solicitudes-intervencion/{folio}/estado   (body plano)
+    //  { "estado": "ATENDIDA", "trabajadorSocialUuid": "...", "observaciones": "..." }
+    //  200 actualizado · 400 inválido · 404 no existe
+    [HttpPatch("{folio}/estado")]
+    public async Task<IActionResult> CambiarEstado(string folio, [FromBody] ActualizarEstadoSolicitudRequest datos)
+    {
+        if (datos is null)
+            return StatusCode(400, JsonApi.One(TipoRecurso.Respuesta,
+                new RespuestaEntity { codigo = "400", mensaje = "Cuerpo inválido" }));
+
+        var r = await _mediator.Send(new ActualizarEstadoSolicitudCommand(folio, datos));
+        var status = int.TryParse(r?.Codigo, out var c) ? c : 500;
+
+        if (status != 200)
+            return StatusCode(status, JsonApi.One(TipoRecurso.Respuesta,
+                new RespuestaEntity { codigo = r?.Codigo, mensaje = r?.Mensaje }));
+
+        return Ok(JsonApi.One(TipoRecurso.SolicitudIntervencion,
+            new SolicitudIntervencionCreadaDto { FolioSolicitud = r!.FolioSolicitud, Estado = r.Estado }));
+    }
 }

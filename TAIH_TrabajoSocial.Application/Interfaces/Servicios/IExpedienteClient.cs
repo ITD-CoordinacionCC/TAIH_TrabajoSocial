@@ -6,5 +6,5 @@ namespace TAIH_TrabajoSocial.Application;
 public interface IExpedienteClient
 {
     Task<ExpedientePacienteDto?> ObtenerPaciente(Guid pacienteUuid);          // CU-32
-    Task<Guid?> EnviarNotaSocial(NotaSocialRequest nota);                     // devuelve folioDocumento
+    Task<string?> EnviarNotaSocial(NotaSocialRequest nota);                   // devuelve folioDocumento (texto, ej. EXP-2026-000017)
 }

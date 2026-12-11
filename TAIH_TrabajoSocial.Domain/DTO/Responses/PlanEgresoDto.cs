@@ -17,4 +17,5 @@ public sealed class PlanEgresoDto
     public string? AlternativaInterna { get; init; }
     public string? Traslado { get; init; }
     public DateTime? FechaEgreso { get; init; }
+    public string? FolioSolicitudEquipo { get; init; }   // CU-18: folio de la solicitud de equipo a Almacén
 }

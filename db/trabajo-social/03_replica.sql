@@ -183,7 +183,8 @@ BEGIN
            t.pendientes AS Pendientes,
            t.alternativa_interna AS AlternativaInterna,
            t.traslado AS Traslado,
-           t.fecha_egreso AS FechaEgreso
+           t.fecha_egreso AS FechaEgreso,
+           t.folio_solicitud_equipo AS FolioSolicitudEquipo
     FROM dbo.ts_plan_egreso t
     JOIN dbo.ts_caso_social c ON c.id_caso = t.id_caso
     

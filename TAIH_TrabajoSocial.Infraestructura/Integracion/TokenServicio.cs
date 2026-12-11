@@ -23,6 +23,14 @@ public class TokenServicio : ITokenServicio
     public string GenerarTokenServicio()
     {
         var auth = _cfg.GetSection("Auth");
+
+        // Token MANUAL de pruebas: cuando Seguridad aún no tiene servidor de tokens,
+        // otros módulos (Expediente) nos pasan un token de servicio ya firmado.
+        // Si está configurado en Auth:TokenManual lo usamos tal cual (tiene prioridad).
+        var manual = auth["TokenManual"];
+        if (!string.IsNullOrWhiteSpace(manual))
+            return manual.Trim();
+
         var tokenUrl = auth["TokenUrl"];
         var clientId = auth["ClientId"];
         var secret   = auth["ClientSecret"];

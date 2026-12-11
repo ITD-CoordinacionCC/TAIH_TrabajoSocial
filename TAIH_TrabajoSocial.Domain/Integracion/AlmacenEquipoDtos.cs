@@ -7,6 +7,7 @@ namespace TAIH_TrabajoSocial.Domain;
 public class SolicitudEquipoRequest
 {
     public string? FolioReferencia { get; set; }          // prefijo "TS-", máx 100, único por plan
+    public Guid? Caso { get; set; }                       // CU-18: caso al que pertenece el plan de egreso (para guardar el folio)
     public Guid PacienteUuid { get; set; }                // el de Expediente
     public string? FechaRequerida { get; set; }           // ISO 8601 CON zona, ej. 2026-12-20T10:00:00-06:00
     public IndicacionClinicaDto? IndicacionClinica { get; set; }
@@ -30,6 +31,22 @@ public class PartidaEquipoDto
 {
     public string? ClaveEquipo { get; set; }              // ej. ALM-EQ-SILLA-TS
     public int Cantidad { get; set; }
+}
+
+// #4: versión PLANA para el formulario del front (una sola partida).
+// El controller la convierte a SolicitudEquipoRequest (con partidas[]).
+public class EquipoEgresoFormDto
+{
+    public string? FolioReferencia { get; set; }          // TS-...
+    public Guid? Caso { get; set; }                       // para guardar el folio en el plan (CU-18)
+    public Guid PacienteUuid { get; set; }
+    public string? FechaRequerida { get; set; }           // ISO 8601 con zona
+    public string? ClaveEquipo { get; set; }              // la partida
+    public int Cantidad { get; set; }
+    public string? ReceptorNombre { get; set; }
+    public string? ReceptorRelacion { get; set; }
+    public string? IndicacionReferencia { get; set; }
+    public Guid? IndicacionPersonalUuid { get; set; }
 }
 
 // Respuesta de Almacén (creación y consulta usan el MISMO contrato, plano).

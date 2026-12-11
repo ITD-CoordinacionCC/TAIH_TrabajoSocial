@@ -23,6 +23,10 @@
         <span>Trabajo Social</span><span class="slash" aria-hidden="true">/</span><strong>{{ title }}</strong>
       </div>
       <div class="top-right">
+        <span class="status rt" [class.offline]="rtState() === 'sin-conexion'" [class.warn]="rtState() === 'conectando'" title="Notificaciones en tiempo real (SignalR)">
+          <i></i>{{ rtState() === 'en-vivo' ? 'En vivo' : rtState() === 'conectando' ? 'Conectando…' : 'Sin tiempo real' }}
+          @if (notificaciones().length) { <b class="badge">{{ notificaciones().length }}</b> }
+        </span>
         @if (connection() !== 'idle') {
           <span class="status" [class.offline]="connection() === 'error'">
             <i></i>{{ connection() === 'online' ? 'API conectada' : 'API sin conexión' }}
@@ -57,7 +61,7 @@
           </div>
           <div class="fields">
             @for (field of active().fields; track field.name) {
-              @if (field.name.toLowerCase() !== 'offset') {
+              @if (field.name.toLowerCase() !== 'offset' && !esUuidAuto(field) && !esUuidOpcional(field)) {
                 <label [class.wide]="(field.maxLength ?? 0) >= 500">
                   <span>{{ label(field.name) }}@if (field.required) { <span class="required"> *</span> }</span>
                   @if (field.enum || field.type === 'boolean') {

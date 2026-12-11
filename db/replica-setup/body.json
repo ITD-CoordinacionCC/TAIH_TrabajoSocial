@@ -1,0 +1,11 @@
+{
+  "folioReferencia": "TS-EQ-2026-0001",
+  "fechaRequerida": "2026-12-20T10:00:00-06:00",
+  "pacienteUuid": "5278c196-8da1-4d92-b9ec-40e5ab622204",
+  "partidas": [
+    {
+      "cantidad": 1,
+      "claveEquipo": "ALM-EQ-SILLA-TS"
+    }
+  ]
+}

@@ -21,6 +21,15 @@ public class SolicitudIntervencionCreadaDto
     public string? Estado { get; set; }
 }
 
+// #3: Trabajo Social cambia el estado de una solicitud (atender/en proceso/rechazar).
+// Body plano (sin envoltura JSON:API) para que el formulario del front lo mande directo.
+public class ActualizarEstadoSolicitudRequest
+{
+    public string? Estado { get; set; }                  // EN_PROCESO / ATENDIDA / RECHAZADA
+    public Guid? TrabajadorSocialUuid { get; set; }      // quién la atiende (opcional)
+    public string? Observaciones { get; set; }           // nota al atender/rechazar (opcional)
+}
+
 // Respuesta al consultar estado (GET /{folio}).
 public class SolicitudIntervencionEstadoDto
 {
