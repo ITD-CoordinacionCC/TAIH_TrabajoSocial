@@ -32,3 +32,22 @@ public class AvisoExternoResultadoEntity
     public string? Estado { get; set; }
     public bool Creada { get; set; }
 }
+
+// Fila completa de un aviso (para la bandeja del frontend).
+public class AvisoExternoEntity
+{
+    public string? FolioAviso { get; set; }
+    public Guid? ClaveOrigen { get; set; }
+    public string? ModuloOrigen { get; set; }
+    public string? FolioReferencia { get; set; }
+    public string? TipoAviso { get; set; }
+    public Guid? PacienteUuid { get; set; }
+    public string? Motivo { get; set; }
+    public string? Descripcion { get; set; }
+    public Guid? PersonalUuid { get; set; }
+    public DateTime? FechaAviso { get; set; }
+    public DateTime? FechaDefuncion { get; set; }
+    public bool? RequiereMinisterioPublico { get; set; }
+    public string? Estado { get; set; }
+    public DateTime? FechaCreacion { get; set; }
+}

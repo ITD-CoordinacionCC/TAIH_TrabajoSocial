@@ -33,4 +33,11 @@ public class SolicitudesIntervencion : ISolicitudesIntervencion
         return _db.GetSingleData<SolicitudIntervencionEntity>(
             StoredProcedures.GetSolicitudIntervencionPorFolio, p);
     }
+
+    public Task<List<SolicitudIntervencionEntity>> GetTodas(string? estado)
+    {
+        var p = new DynamicParameters();
+        p.Add("@estado", string.IsNullOrWhiteSpace(estado) ? null : estado);
+        return _db.GetData<SolicitudIntervencionEntity>(StoredProcedures.GetSolicitudesIntervencion, p);
+    }
 }

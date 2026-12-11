@@ -17,7 +17,7 @@ button:disabled { cursor: default; opacity: .55; }
 :focus-visible { outline: 3px solid #4a9fae; outline-offset: 3px; }
 h1, h2, p { margin: 0; }
 .shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
-.sidebar { background: #112a38; color: #e1ebef; padding: 22px 14px 30px; }
+.sidebar { background: #112a38; color: #e1ebef; padding: 22px 14px 30px; position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; }
 .brand { display: flex; align-items: center; gap: 12px; margin: 0 8px 24px; }
 .brand-mark { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 12px; background: #a9ede0; color: #10392f; font-size: 22px; }
 .brand strong { display: block; font-size: 21px; letter-spacing: .07em; color: #fff; line-height: 1.1; }
@@ -122,3 +122,20 @@ dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
   .operation-form { padding: 17px 15px; }
   .page-heading { align-items: flex-start; }
 }
+
+/* ===== Notificaciones en tiempo real (SignalR) ===== */
+.toasts { position: fixed; top: 16px; right: 16px; display: grid; gap: 10px; width: min(360px, calc(100vw - 32px)); z-index: 1000; }
+.toast { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 10px; padding: 12px 14px;
+  background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 10px; box-shadow: 0 10px 30px rgba(16, 57, 47, .18); animation: toast-in .25s ease; }
+.toast.aviso { border-left-color: #c2410c; }
+.toast-icon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px;
+  background: #e5f3f0; color: var(--accent-dark); font-size: 15px; }
+.toast.aviso .toast-icon { background: #fdece2; color: #c2410c; }
+.toast-body { display: grid; gap: 2px; min-width: 0; }
+.toast-body strong { font-size: 14px; color: var(--ink); }
+.toast-body small { color: var(--muted); font-size: 12px; }
+.toast-close { border: 0; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; padding: 0 2px; }
+.toast-close:hover { color: var(--ink); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) { .toasts { left: 16px; right: 16px; width: auto; } }

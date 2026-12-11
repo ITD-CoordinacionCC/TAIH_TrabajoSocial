@@ -1,1 +1,4 @@
-{"/api/**":{"target":"http://127.0.0.1:5180","changeOrigin":true}}
+{
+  "/api/**": { "target": "http://127.0.0.1:5080", "changeOrigin": true },
+  "/hubs/**": { "target": "http://127.0.0.1:5080", "changeOrigin": true, "ws": true }
+}

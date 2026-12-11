@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import * as signalR from '@microsoft/signalr';
 import operationsJson from './operations.json';
 
 type Value = string | number | boolean | null;
@@ -36,9 +37,32 @@ interface Operation {
   path: string;
   method: string;
   fields: Field[];
+  base?: string;   // prefijo bajo /api/ (default "trabajo-social/"); "" para endpoints de integración
+}
+interface Notificacion {
+  id: string;
+  tipo: string;       // "solicitud" | "aviso"
+  folio?: string;
+  modulo?: string;
+  resumen: string;
+  fecha: string;
 }
 
-const operations: Operation[] = operationsJson;
+// Endpoints de integración (fuera de /api/trabajo-social/). base: '' => /api/<path>.
+const integracionOps: Operation[] = [
+  { base: '', path: 'solicitudes-intervencion', method: 'GET', fields: [
+    { name: 'estado', location: 'query', type: 'string', required: false,
+      enum: ['PENDIENTE', 'EN_PROCESO', 'ATENDIDA', 'RECHAZADA'] } ] },
+  { base: '', path: 'solicitudes-intervencion/{folio}', method: 'GET', fields: [
+    { name: 'folio', location: 'path', type: 'string', required: true } ] },
+  { base: '', path: 'externa/v1/avisos', method: 'GET', fields: [] },
+  { base: '', path: 'personal', method: 'GET', fields: [
+    { name: 'rol', location: 'query', type: 'string', required: false } ] },
+  { base: '', path: 'equipo-egreso/{folio}', method: 'GET', fields: [
+    { name: 'folio', location: 'path', type: 'string', required: true } ] },
+];
+
+const operations: Operation[] = [...operationsJson, ...integracionOps];
 const groups = [
   { title: 'Atención', items: [
     ['orientaciones', 'Orientaciones', 'message'],
@@ -67,6 +91,12 @@ const groups = [
     ['estadisticas', 'Estadísticas', 'chart'],
     ['quirofano', 'Dictamen para Quirófano', 'clipboard'],
     ['piso', 'Formato para Piso', 'file'],
+  ] },
+  { title: 'Integración (otros módulos)', items: [
+    ['solicitudes-intervencion', 'Solicitudes recibidas', 'arrow'],
+    ['externa', 'Avisos recibidos', 'flag'],
+    ['personal', 'Personal por rol', 'users'],
+    ['equipo-egreso', 'Equipo de egreso', 'clipboard'],
   ] },
 ];
 
@@ -114,9 +144,26 @@ export class TrabajoSocialApp {
   readonly caseLoading = signal(false);
   readonly token = signal('');
   readonly mobileNav = signal(false);
+  readonly notificaciones = signal<Notificacion[]>([]);   // tiempo real (SignalR)
   tokenInput = '';
   patientId: number | null = null;
   values: Record<string, Value> = this.initialValues(this.active());
+
+  constructor() {
+    // Tiempo real: nos suscribimos al hub y recibimos avisos de nuevas solicitudes/avisos.
+    const conn = new signalR.HubConnectionBuilder()
+      .withUrl('/hubs/notificaciones')
+      .withAutomaticReconnect()
+      .build();
+    conn.on('nuevaNotificacion', (n: Omit<Notificacion, 'id'>) =>
+      this.notificaciones.update(list => [{ ...n, id: crypto.randomUUID() }, ...list].slice(0, 6)));
+    conn.start().catch(() => { /* la API puede no estar arriba todavía */ });
+    this.destroyRef.onDestroy(() => { conn.stop().catch(() => {}); });
+  }
+
+  descartarNotificacion(id: string): void {
+    this.notificaciones.update(list => list.filter(n => n.id !== id));
+  }
 
   get title(): string {
     return groups.flatMap(group => group.items).find(item => item[0] === this.selected())?.[1] ?? 'Trabajo Social';
@@ -307,7 +354,7 @@ export class TrabajoSocialApp {
       write = this.previousWrite;
       headers = headers.set('Idempotency-Key', write.key);
     }
-    const url = `/api/trabajo-social/${path}`;
+    const url = `/api/${operation.base ?? 'trabajo-social/'}${path}`;
     this.loading.set(true);
     try {
       if (operation.path.endsWith('/pdf')) {

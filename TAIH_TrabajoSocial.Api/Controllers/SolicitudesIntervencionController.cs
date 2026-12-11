@@ -1,5 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using TAIH_TrabajoSocial.Api.Hubs;
 using TAIH_TrabajoSocial.Application;
 using TAIH_TrabajoSocial.Domain;
 
@@ -12,7 +14,12 @@ namespace TAIH_TrabajoSocial.Api.Controllers;
 public class SolicitudesIntervencionController : ControllerBase
 {
     private readonly IMediator _mediator;
-    public SolicitudesIntervencionController(IMediator mediator) => _mediator = mediator;
+    private readonly IHubContext<NotificacionesHub> _hub;
+    public SolicitudesIntervencionController(IMediator mediator, IHubContext<NotificacionesHub> hub)
+    {
+        _mediator = mediator;
+        _hub = hub;
+    }
 
     // POST /api/solicitudes-intervencion   { data: { type, attributes: {...} } }
     //  201 creada · 200 ya existía (mismo folioReferencia) · 400 inválida
@@ -31,9 +38,21 @@ public class SolicitudesIntervencionController : ControllerBase
             return StatusCode(status, JsonApi.One(TipoRecurso.Respuesta,
                 new RespuestaEntity { codigo = r?.Codigo, mensaje = r?.Mensaje }));
 
+        // Tiempo real: solo al CREAR (201), no en reintentos idempotentes (200).
+        if (status == 201)
+            await _hub.Clients.All.SendAsync("nuevaNotificacion", new NotificacionTiempoReal(
+                "solicitud", r!.FolioSolicitud, datos.ModuloOrigen,
+                $"Nueva solicitud de intervención ({datos.TipoIntervencion})", DateTime.UtcNow));
+
         return StatusCode(status, JsonApi.One(TipoRecurso.SolicitudIntervencion,
             new SolicitudIntervencionCreadaDto { FolioSolicitud = r!.FolioSolicitud, Estado = r.Estado }));
     }
+
+    // GET /api/solicitudes-intervencion?estado=PENDIENTE  -> bandeja (lista)
+    [HttpGet]
+    public async Task<IActionResult> Listar([FromQuery] string? estado)
+        => Ok(JsonApi.Many(TipoRecurso.SolicitudIntervencion,
+            await _mediator.Send(new ListarSolicitudesIntervencionQuery(estado))));
 
     // GET /api/solicitudes-intervencion/{folioSolicitud}  -> 404 si no existe
     [HttpGet("{folio}")]

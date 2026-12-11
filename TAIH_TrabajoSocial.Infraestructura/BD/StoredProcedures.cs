@@ -48,7 +48,9 @@ public static class StoredProcedures
     public const string GetEstatusSocial = "get_estatus_social";
     public const string PostSolicitudIntervencion = "post_solicitud_intervencion";
     public const string GetSolicitudIntervencionPorFolio = "get_solicitud_intervencion_x_folio";
+    public const string GetSolicitudesIntervencion = "get_solicitudes_intervencion";
     public const string PostAvisoExterno = "post_aviso_externo";
+    public const string GetAvisosExternos = "get_avisos_externos";
 
     // Catálogos (CU-46)
     public const string GetPrioridades = "get_prioridades";

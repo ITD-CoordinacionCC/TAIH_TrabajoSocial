@@ -133,6 +133,21 @@
   </div>
 </div>
 
+@if (notificaciones().length) {
+  <div class="toasts" aria-live="polite" aria-label="Notificaciones en tiempo real">
+    @for (n of notificaciones(); track n.id) {
+      <div class="toast" [class.aviso]="n.tipo === 'aviso'">
+        <span class="toast-icon" aria-hidden="true">{{ n.tipo === 'aviso' ? '⚑' : '✚' }}</span>
+        <div class="toast-body">
+          <strong>{{ n.resumen }}</strong>
+          <small>{{ n.modulo }}@if (n.folio) { · {{ n.folio }} } · {{ display(n.fecha) }}</small>
+        </div>
+        <button type="button" class="toast-close" aria-label="Descartar" (click)="descartarNotificacion(n.id)">×</button>
+      </div>
+    }
+  </div>
+}
+
 <dialog #session aria-labelledby="session-title" (close)="tokenInput = ''">
   <div class="dialog-title"><h2 id="session-title">Acceso al módulo</h2><button type="button" class="ghost close" aria-label="Cerrar" (click)="session.close()">×</button></div>
   <p>Si Seguridad usa tokens de acceso, pega el token emitido para tu cuenta. Se borra al recargar la página.</p>
