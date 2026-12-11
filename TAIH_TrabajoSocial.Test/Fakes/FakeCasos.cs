@@ -18,6 +18,9 @@ public class FakeCasos : ICasos
     public Task<List<CasoEntity>> GetPorPaciente(int idPaciente)
         => Task.FromResult(_casos.Where(c => c.IdPaciente == idPaciente).ToList());
 
+    public Task<List<CasoEntity>> GetTodos(string? estado)
+        => Task.FromResult(_casos.Where(c => estado == null || c.Estado == estado).ToList());
+
     // nuevo miembro de ICasos (CU-14): para el test basta una lista vacia
     public Task<List<HistorialEventoEntity>> GetHistorial(Guid caso)
         => Task.FromResult(new List<HistorialEventoEntity>());

@@ -12,6 +12,11 @@ public class CasosController : ControllerBase
     private readonly IMediator _mediator;
     public CasosController(IMediator mediator) => _mediator = mediator;
 
+    // Lista todos los casos (con datos del paciente) para elegir en "Buscar caso".
+    [HttpGet]
+    public async Task<IActionResult> GetTodos([FromQuery] string? estado)
+        => Ok(JsonApi.Many("caso", await _mediator.Send(new ObtenerTodosCasosQuery(estado))));
+
     [HttpGet("paciente/{idPaciente:int}")]
     public async Task<IActionResult> GetPorPaciente(int idPaciente)
         => Ok(JsonApi.Many("caso", await _mediator.Send(new ObtenerCasosQuery(idPaciente))));
