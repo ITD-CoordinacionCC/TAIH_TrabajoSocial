@@ -26,4 +26,7 @@ public class AvisosExternos : IAvisosExternos
         p.Add("@requiere_mp", req.RequiereMinisterioPublico);
         return _db.GetSingleData<AvisoExternoResultadoEntity>(StoredProcedures.PostAvisoExterno, p);
     }
+
+    public Task<List<AvisoExternoEntity>> GetTodos()
+        => _db.GetData<AvisoExternoEntity>(StoredProcedures.GetAvisosExternos, new DynamicParameters());
 }

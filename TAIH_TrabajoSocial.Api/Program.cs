@@ -14,6 +14,7 @@ builder.Services.AddControllers(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddTrabajoSocial();
 builder.Services.AddSwaggerGen();
+builder.Services.AddSignalR();   // notificaciones en tiempo real (segundo plano / WebSockets)
 
 // --- Autenticación: validamos el JWT que emite Seguridad (RS256, llaves públicas vía JWKS) ---
 // Seguridad firma con su llave PRIVADA; nosotros validamos con su llave PÚBLICA, que se baja
@@ -69,4 +70,5 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();   // primero autenticar...
 app.UseAuthorization();    // ...luego autorizar
 app.MapControllers();
+app.MapHub<TAIH_TrabajoSocial.Api.Hubs.NotificacionesHub>("/hubs/notificaciones");
 app.Run();

@@ -1,5 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using TAIH_TrabajoSocial.Api.Hubs;
 using TAIH_TrabajoSocial.Application;
 using TAIH_TrabajoSocial.Domain;
 
@@ -12,7 +14,12 @@ namespace TAIH_TrabajoSocial.Api.Controllers;
 public class AvisosExternosController : ControllerBase
 {
     private readonly IMediator _mediator;
-    public AvisosExternosController(IMediator mediator) => _mediator = mediator;
+    private readonly IHubContext<NotificacionesHub> _hub;
+    public AvisosExternosController(IMediator mediator, IHubContext<NotificacionesHub> hub)
+    {
+        _mediator = mediator;
+        _hub = hub;
+    }
 
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] SobreUno<AvisoExternoRequest> sobre)
@@ -29,7 +36,18 @@ public class AvisosExternosController : ControllerBase
             return StatusCode(status, JsonApi.One(TipoRecurso.Respuesta,
                 new RespuestaEntity { codigo = r?.Codigo, mensaje = r?.Mensaje }));
 
+        // Tiempo real: solo al CREAR (201), no en reintentos idempotentes (200).
+        if (status == 201)
+            await _hub.Clients.All.SendAsync("nuevaNotificacion", new NotificacionTiempoReal(
+                "aviso", r!.FolioAviso, datos.ModuloOrigen,
+                $"Nuevo aviso: {datos.TipoAviso}", DateTime.UtcNow));
+
         return StatusCode(status, JsonApi.One(TipoRecurso.Aviso,
             new AvisoExternoCreadoDto { FolioAviso = r!.FolioAviso, Estado = r.Estado }));
     }
+
+    // GET /api/externa/v1/avisos  -> bandeja (lista de avisos recibidos)
+    [HttpGet]
+    public async Task<IActionResult> Listar()
+        => Ok(JsonApi.Many(TipoRecurso.Aviso, await _mediator.Send(new ListarAvisosQuery())));
 }

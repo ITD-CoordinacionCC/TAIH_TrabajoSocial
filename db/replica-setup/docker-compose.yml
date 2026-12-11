@@ -53,6 +53,17 @@ services:
       - "5080:5080"             # otros equipos te pegan en http://<TU-IP>:5080
     networks: [taih-net]
 
+  # ---------- Frontend Angular (nginx, hace proxy /api y /hubs a la API) ----------
+  frontend:
+    build:
+      context: ../../frontend   # carpeta del frontend (ahí viven su Dockerfile y nginx.conf)
+      dockerfile: Dockerfile
+    container_name: taih-ts-frontend
+    depends_on: [api]
+    ports:
+      - "4200:80"               # abre http://localhost:4200
+    networks: [taih-net]
+
 volumes:
   sqlprimary-data:
   sqlreplica-data:

@@ -6,4 +6,5 @@ namespace TAIH_TrabajoSocial.Application;
 public interface IAvisosExternos
 {
     Task<AvisoExternoResultadoEntity?> Registrar(AvisoExternoRequest req);
+    Task<List<AvisoExternoEntity>> GetTodos();   // bandeja
 }
