@@ -22,18 +22,29 @@ public class AlmacenClient : IAlmacenClient
 
     public async Task<SeguimientoEquipoDto?> SolicitarEquipo(SolicitudEquipoRequest req)
     {
+        HttpResponseMessage resp;
         try
         {
-            using var msg = new HttpRequestMessage(HttpMethod.Post, "/api/solicitudes-equipo")
+            var msg = new HttpRequestMessage(HttpMethod.Post, "/api/solicitudes-equipo")
             {
                 Content = JsonContent.Create(req, options: Web)   // plano, sin sobre
             };
             Autorizar(msg);
-            using var resp = await _http.SendAsync(msg);
-            if (!resp.IsSuccessStatusCode) return null;            // 409 = ref repetida con otro contenido, etc.
-            return await resp.Content.ReadFromJsonAsync<SeguimientoEquipoDto>(Web);
+            resp = await _http.SendAsync(msg);
+            msg.Dispose();
         }
-        catch { return null; }   // Almacén no disponible
+        catch { return null; }   // Almacén no responde (red/timeout) -> degradar a null
+
+        using (resp)
+        {
+            if (resp.IsSuccessStatusCode)
+                return await resp.Content.ReadFromJsonAsync<SeguimientoEquipoDto>(Web);
+
+            // 4xx/5xx CON cuerpo (409 folio duplicado, 400 validación, 401/403 auth):
+            // propagar el motivo real para que el front lo muestre.
+            var cuerpo = await resp.Content.ReadAsStringAsync();
+            throw new AlmacenException((int)resp.StatusCode, cuerpo);
+        }
     }
 
     public async Task<SeguimientoEquipoDto?> ConsultarEquipo(string folioSolicitud)

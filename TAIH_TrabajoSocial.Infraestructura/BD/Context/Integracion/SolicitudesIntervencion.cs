@@ -40,4 +40,15 @@ public class SolicitudesIntervencion : ISolicitudesIntervencion
         p.Add("@estado", string.IsNullOrWhiteSpace(estado) ? null : estado);
         return _db.GetData<SolicitudIntervencionEntity>(StoredProcedures.GetSolicitudesIntervencion, p);
     }
+
+    public Task<SolicitudIntervencionResultadoEntity?> ActualizarEstado(string folio, ActualizarEstadoSolicitudRequest req)
+    {
+        var p = new DynamicParameters();
+        p.Add("@folio", folio);
+        p.Add("@estado", req.Estado);
+        p.Add("@trabajador_social_uuid", req.TrabajadorSocialUuid);
+        p.Add("@observaciones", req.Observaciones);
+        return _db.GetSingleData<SolicitudIntervencionResultadoEntity>(
+            StoredProcedures.PatchSolicitudIntervencionEstado, p);
+    }
 }

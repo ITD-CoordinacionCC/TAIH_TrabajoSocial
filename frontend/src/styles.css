@@ -48,6 +48,13 @@ h1, h2, p { margin: 0; }
 .status i { width: 8px; height: 8px; background: #2b9d79; border-radius: 50%; }
 .status.offline { color: #a33633; }
 .status.offline i { background: #bc4b44; }
+.status.warn { color: #8a5a00; }
+.status.warn i { background: #d99a2b; }
+/* el punto "En vivo" late para que se vea que el tiempo real está activo */
+.status.rt i { animation: rtpulse 1.8s ease-in-out infinite; }
+.status.rt.offline i, .status.rt.warn i { animation: none; }
+@keyframes rtpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(43,157,121,.55); } 50% { box-shadow: 0 0 0 5px rgba(43,157,121,0); } }
+.badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: #d64545; color: #fff; font-size: 11px; font-weight: 700; line-height: 1; }
 .menu { display: none; }
 main { max-width: 1520px; margin: 0 auto; padding: 32px clamp(18px, 4vw, 52px) 48px; }
 .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 25px; }

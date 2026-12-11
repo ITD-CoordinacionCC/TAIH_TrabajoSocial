@@ -1,4 +1,6 @@
+using System.Dynamic;
 using MediatR;
+using TAIH_TrabajoSocial.Application.TrabajoSocial;
 using TAIH_TrabajoSocial.Domain;
 
 namespace TAIH_TrabajoSocial.Application;
@@ -10,17 +12,36 @@ public record SolicitarEquipoCommand(SolicitudEquipoRequest Datos) : IRequest<Se
 public class SolicitarEquipoHandler : IRequestHandler<SolicitarEquipoCommand, SeguimientoEquipoDto?>
 {
     private readonly IAlmacenClient _almacen;
-    public SolicitarEquipoHandler(IAlmacenClient almacen) => _almacen = almacen;
+    private readonly IRepositorioEscritura _repo;
+    public SolicitarEquipoHandler(IAlmacenClient almacen, IRepositorioEscritura repo)
+    {
+        _almacen = almacen;
+        _repo = repo;
+    }
 
-    public Task<SeguimientoEquipoDto?> Handle(SolicitarEquipoCommand c, CancellationToken ct)
+    public async Task<SeguimientoEquipoDto?> Handle(SolicitarEquipoCommand c, CancellationToken ct)
     {
         // Validaciones mínimas del contrato de Almacén.
         var d = c.Datos;
         if (string.IsNullOrWhiteSpace(d.FolioReferencia) || !d.FolioReferencia.StartsWith("TS-"))
-            return Task.FromResult<SeguimientoEquipoDto?>(null);
+            return null;
         if (d.Partidas is null || d.Partidas.Count == 0)
-            return Task.FromResult<SeguimientoEquipoDto?>(null);
-        return _almacen.SolicitarEquipo(d);
+            return null;
+
+        var seguimiento = await _almacen.SolicitarEquipo(d);
+
+        // CU-18: si vino un caso y Almacén regresó folio, lo guardamos en el plan de egreso.
+        if (d.Caso is Guid caso && !string.IsNullOrWhiteSpace(seguimiento?.FolioSolicitud))
+        {
+            dynamic p = new ExpandoObject();
+            p.caso = caso;
+            p.folio_solicitud = seguimiento!.FolioSolicitud;
+            // Si el guardado falla no tumbamos la solicitud de equipo (ya quedó en Almacén).
+            try { await _repo.Ejecutar("dbo.post_ts_plan_egreso_equipo", (ExpandoObject)p, ct); }
+            catch { /* el folio se puede re-enlazar después; la solicitud a Almacén es lo crítico */ }
+        }
+
+        return seguimiento;
     }
 }
 

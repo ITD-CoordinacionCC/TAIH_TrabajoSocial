@@ -55,14 +55,126 @@ const integracionOps: Operation[] = [
       enum: ['PENDIENTE', 'EN_PROCESO', 'ATENDIDA', 'RECHAZADA'] } ] },
   { base: '', path: 'solicitudes-intervencion/{folio}', method: 'GET', fields: [
     { name: 'folio', location: 'path', type: 'string', required: true } ] },
+  // #3 — cambiar estado de una solicitud (atender / en proceso / rechazar)
+  { base: '', path: 'solicitudes-intervencion/{folio}/estado', method: 'PATCH', fields: [
+    { name: 'folio', location: 'path', type: 'string', required: true },
+    { name: 'estado', location: 'body', type: 'string', required: true,
+      enum: ['EN_PROCESO', 'ATENDIDA', 'RECHAZADA'] },
+    { name: 'trabajadorSocialUuid', location: 'body', type: 'uuid', required: false },
+    { name: 'observaciones', location: 'body', type: 'string', required: false } ] },
   { base: '', path: 'externa/v1/avisos', method: 'GET', fields: [] },
   { base: '', path: 'personal', method: 'GET', fields: [
     { name: 'rol', location: 'query', type: 'string', required: false } ] },
   { base: '', path: 'equipo-egreso/{folio}', method: 'GET', fields: [
     { name: 'folio', location: 'path', type: 'string', required: true } ] },
+  // #4 — solicitar equipo de egreso a Almacén (formulario de una partida)
+  { base: '', path: 'equipo-egreso/form', method: 'POST', fields: [
+    { name: 'folioReferencia', location: 'body', type: 'string', required: true },
+    { name: 'caso', location: 'body', type: 'uuid', required: false },
+    { name: 'pacienteUuid', location: 'body', type: 'uuid', required: true },
+    { name: 'fechaRequerida', location: 'body', type: 'string', required: false },
+    { name: 'claveEquipo', location: 'body', type: 'string', required: true },
+    { name: 'cantidad', location: 'body', type: 'number', required: true, minimum: 1 },
+    { name: 'receptorNombre', location: 'body', type: 'string', required: true },
+    { name: 'receptorRelacion', location: 'body', type: 'string', required: true },
+    { name: 'indicacionReferencia', location: 'body', type: 'string', required: true },
+    { name: 'indicacionPersonalUuid', location: 'body', type: 'uuid', required: true } ] },
 ];
 
-const operations: Operation[] = [...operationsJson, ...integracionOps];
+// --- Recursos Humanos (P3): se exponen en el front (base '' => /api/<path>) ---
+const rhOps: Operation[] = [
+  // Empleados
+  { base: '', path: 'empleados', method: 'GET', fields: [
+    { name: 'area', location: 'query', type: 'uuid', required: false },
+    { name: 'estado', location: 'query', type: 'string', required: false, enum: ['Activo', 'Baja'] } ] },
+  { base: '', path: 'empleados/{uuid}', method: 'GET', fields: [
+    { name: 'uuid', location: 'path', type: 'uuid', required: true } ] },
+  { base: '', path: 'empleados', method: 'POST', fields: [
+    { name: 'nombre', location: 'body', type: 'string', required: true },
+    { name: 'curp', location: 'body', type: 'string', required: false },
+    { name: 'contacto', location: 'body', type: 'string', required: false },
+    { name: 'puesto', location: 'body', type: 'uuid', required: true },
+    { name: 'area', location: 'body', type: 'uuid', required: true },
+    { name: 'tipoContrato', location: 'body', type: 'string', required: false },
+    { name: 'fechaIngreso', location: 'body', type: 'date-time', required: true },
+    { name: 'especialidad', location: 'body', type: 'string', required: false },
+    { name: 'cedulaProfesional', location: 'body', type: 'string', required: false } ] },
+  { base: '', path: 'empleados', method: 'PATCH', fields: [
+    { name: 'uuid', location: 'body', type: 'uuid', required: true },
+    { name: 'nombre', location: 'body', type: 'string', required: false },
+    { name: 'curp', location: 'body', type: 'string', required: false },
+    { name: 'contacto', location: 'body', type: 'string', required: false },
+    { name: 'tipoContrato', location: 'body', type: 'string', required: false },
+    { name: 'especialidad', location: 'body', type: 'string', required: false },
+    { name: 'cedulaProfesional', location: 'body', type: 'string', required: false } ] },
+  { base: '', path: 'empleados/baja', method: 'POST', fields: [
+    { name: 'uuid', location: 'body', type: 'uuid', required: true },
+    { name: 'motivo', location: 'body', type: 'string', required: false },
+    { name: 'fechaBaja', location: 'body', type: 'date-time', required: false },
+    { name: 'forzar', location: 'body', type: 'boolean', required: false } ] },
+  { base: '', path: 'empleados/movimientos', method: 'POST', fields: [
+    { name: 'empleado', location: 'body', type: 'uuid', required: true },
+    { name: 'puesto', location: 'body', type: 'uuid', required: true },
+    { name: 'area', location: 'body', type: 'uuid', required: true },
+    { name: 'fechaVigencia', location: 'body', type: 'date-time', required: true },
+    { name: 'motivo', location: 'body', type: 'string', required: false } ] },
+  { base: '', path: 'empleados/{uuid}/movimientos', method: 'GET', fields: [
+    { name: 'uuid', location: 'path', type: 'uuid', required: true } ] },
+  { base: '', path: 'empleados/trabajadores-sociales', method: 'GET', fields: [
+    { name: 'fecha', location: 'query', type: 'date-time', required: false } ] },
+  // Organización
+  { base: '', path: 'organizacion/areas', method: 'GET', fields: [] },
+  { base: '', path: 'organizacion/areas', method: 'POST', fields: [
+    { name: 'nombre', location: 'body', type: 'string', required: true },
+    { name: 'tipo', location: 'body', type: 'string', required: false },
+    { name: 'areaPadre', location: 'body', type: 'uuid', required: false },
+    { name: 'jefe', location: 'body', type: 'uuid', required: false } ] },
+  { base: '', path: 'organizacion/puestos', method: 'GET', fields: [] },
+  { base: '', path: 'organizacion/puestos', method: 'POST', fields: [
+    { name: 'nombre', location: 'body', type: 'string', required: true },
+    { name: 'rol', location: 'body', type: 'string', required: true },
+    { name: 'descripcion', location: 'body', type: 'string', required: false } ] },
+  { base: '', path: 'organizacion/roles', method: 'GET', fields: [] },
+  { base: '', path: 'organizacion/roles', method: 'POST', fields: [
+    { name: 'nombre', location: 'body', type: 'string', required: true },
+    { name: 'descripcion', location: 'body', type: 'string', required: false } ] },
+  { base: '', path: 'organizacion/plazas', method: 'GET', fields: [] },
+  { base: '', path: 'organizacion/plazas', method: 'POST', fields: [
+    { name: 'puesto', location: 'body', type: 'uuid', required: true },
+    { name: 'area', location: 'body', type: 'uuid', required: true },
+    { name: 'cantidad', location: 'body', type: 'number', required: true, minimum: 1 } ] },
+  { base: '', path: 'organizacion/roles-modulo', method: 'GET', fields: [] },
+  { base: '', path: 'organizacion/roles-modulo', method: 'POST', fields: [
+    { name: 'area', location: 'body', type: 'uuid', required: true },
+    { name: 'rol', location: 'body', type: 'string', required: true } ] },
+  // Jornada
+  { base: '', path: 'jornada/turnos', method: 'GET', fields: [] },
+  { base: '', path: 'jornada/asistencia', method: 'GET', fields: [] },
+  { base: '', path: 'jornada/asistencia', method: 'POST', fields: [
+    { name: 'empleado', location: 'body', type: 'uuid', required: true },
+    { name: 'fecha', location: 'body', type: 'date-time', required: true },
+    { name: 'hora', location: 'body', type: 'string', required: true },
+    { name: 'tipo', location: 'body', type: 'string', required: true, enum: ['Entrada', 'Salida'] } ] },
+  { base: '', path: 'jornada/incidencias', method: 'GET', fields: [] },
+  { base: '', path: 'jornada/incidencias', method: 'POST', fields: [
+    { name: 'empleado', location: 'body', type: 'uuid', required: true },
+    { name: 'tipo', location: 'body', type: 'string', required: true },
+    { name: 'fechaInicio', location: 'body', type: 'date-time', required: true },
+    { name: 'fechaFin', location: 'body', type: 'date-time', required: true },
+    { name: 'motivo', location: 'body', type: 'string', required: false },
+    { name: 'documento', location: 'body', type: 'string', required: false } ] },
+  { base: '', path: 'jornada/incidencias', method: 'PATCH', fields: [
+    { name: 'uuid', location: 'body', type: 'uuid', required: true },
+    { name: 'estado', location: 'body', type: 'string', required: true } ] },
+  { base: '', path: 'jornada/rol-turnos', method: 'POST', fields: [
+    { name: 'empleado', location: 'body', type: 'uuid', required: true },
+    { name: 'turno', location: 'body', type: 'string', required: true },
+    { name: 'area', location: 'body', type: 'uuid', required: true },
+    { name: 'fecha', location: 'body', type: 'date-time', required: true },
+    { name: 'esGuardia', location: 'body', type: 'boolean', required: false } ] },
+];
+
+const operations: Operation[] = [...operationsJson, ...integracionOps, ...rhOps];
 const groups = [
   { title: 'Atención', items: [
     ['orientaciones', 'Orientaciones', 'message'],
@@ -98,11 +210,36 @@ const groups = [
     ['personal', 'Personal por rol', 'users'],
     ['equipo-egreso', 'Equipo de egreso', 'clipboard'],
   ] },
+  { title: 'Recursos Humanos', items: [
+    ['empleados', 'Empleados', 'users'],
+    ['organizacion', 'Áreas, puestos y roles', 'clipboard'],
+    ['jornada', 'Turnos y asistencia', 'calendar'],
+  ] },
 ];
 
 const actionLabels: Record<string, string> = {
   'GET donadores/{gestion}/resultados': 'Consultar resultados de donadores',
   'POST donadores/{gestion}/resultados': 'Registrar resultado de donador',
+  'PATCH solicitudes-intervencion/{folio}/estado': 'Atender / cambiar estado',
+  'POST equipo-egreso/form': 'Solicitar equipo a Almacén',
+  'GET empleados': 'Ver empleados',
+  'POST empleados': 'Registrar personal',
+  'PATCH empleados': 'Actualizar empleado',
+  'POST empleados/baja': 'Dar de baja',
+  'POST empleados/movimientos': 'Registrar movimiento',
+  'GET empleados/trabajadores-sociales': 'Trabajadores sociales',
+  'GET organizacion/areas': 'Ver áreas', 'POST organizacion/areas': 'Crear área',
+  'GET organizacion/puestos': 'Ver puestos', 'POST organizacion/puestos': 'Crear puesto',
+  'GET organizacion/roles': 'Ver roles', 'POST organizacion/roles': 'Crear rol',
+  'GET organizacion/plazas': 'Ver plazas', 'POST organizacion/plazas': 'Crear plazas',
+  'POST organizacion/roles-modulo': 'Asignar rol a módulo',
+  'GET jornada/turnos': 'Ver turnos',
+  'GET jornada/asistencia': 'Ver asistencia', 'POST jornada/asistencia': 'Registrar asistencia',
+  'GET jornada/incidencias': 'Ver incidencias', 'POST jornada/incidencias': 'Registrar incidencia',
+  'PATCH jornada/incidencias': 'Resolver incidencia',
+  'POST jornada/rol-turnos': 'Asignar turno',
+  'GET solicitudes-intervencion': 'Ver solicitudes recibidas',
+  'GET externa/v1/avisos': 'Ver avisos recibidos',
   'PATCH planes-egreso/{uuid}/apoyo': 'Actualizar apoyo de egreso',
   'PATCH planes-egreso/{uuid}/sin-red': 'Gestionar egreso sin red',
   'PATCH informes/{uuid}/firma': 'Firmar informe',
@@ -145,6 +282,7 @@ export class TrabajoSocialApp {
   readonly token = signal('');
   readonly mobileNav = signal(false);
   readonly notificaciones = signal<Notificacion[]>([]);   // tiempo real (SignalR)
+  readonly rtState = signal<'conectando' | 'en-vivo' | 'sin-conexion'>('conectando');   // estado del hub
   tokenInput = '';
   patientId: number | null = null;
   values: Record<string, Value> = this.initialValues(this.active());
@@ -157,7 +295,13 @@ export class TrabajoSocialApp {
       .build();
     conn.on('nuevaNotificacion', (n: Omit<Notificacion, 'id'>) =>
       this.notificaciones.update(list => [{ ...n, id: crypto.randomUUID() }, ...list].slice(0, 6)));
-    conn.start().catch(() => { /* la API puede no estar arriba todavía */ });
+    // Estado del tiempo real (para el indicador del header).
+    conn.onreconnecting(() => this.rtState.set('conectando'));
+    conn.onreconnected(() => this.rtState.set('en-vivo'));
+    conn.onclose(() => this.rtState.set('sin-conexion'));
+    conn.start()
+      .then(() => this.rtState.set('en-vivo'))
+      .catch(() => this.rtState.set('sin-conexion'));   // la API puede no estar arriba todavía
     this.destroyRef.onDestroy(() => { conn.stop().catch(() => {}); });
   }
 
@@ -402,9 +546,28 @@ export class TrabajoSocialApp {
       const name = field.name.toLowerCase();
       const folio = row?.['uuid'];
       const fromRow = field.location === 'path' && typeof folio === 'string' ? folio : undefined;
-      const fromCase = field.location === 'query' && name === 'caso' ? this.caseUuid() : undefined;
-      return [field.name, fromRow ?? fromCase ?? field.default ?? (name === 'limite' ? 50 : name === 'offset' ? 0 : '')];
+      // El caso se toma de "Buscar caso" (sirve en query y en body, aunque el campo esté oculto).
+      const fromCase = name === 'caso' && field.location !== 'path' && this.caseUuid() ? this.caseUuid() : undefined;
+      // El uuid propio de un registro nuevo se genera solo (el usuario no lo teclea).
+      const autoUuid = this.esUuidAuto(field, operation) ? crypto.randomUUID() : undefined;
+      return [field.name, autoUuid ?? fromRow ?? fromCase ?? field.default ?? (name === 'limite' ? 50 : name === 'offset' ? 0 : '')];
     }));
+  }
+
+  // Campo "uuid" propio del registro, en el body de un alta (POST): lo generamos
+  // nosotros y lo ocultamos del formulario. No aplica a uuids de ruta (editar) ni a
+  // referencias como caso/pacienteUuid, que sí los da el usuario.
+  esUuidAuto(field: Field, operation: Operation = this.active()): boolean {
+    return field.name.toLowerCase() === 'uuid'
+      && field.location === 'body'
+      && operation.method === 'POST';
+  }
+
+  // UUID opcional (no obligatorio) en body/query: se oculta del formulario para no teclearlo.
+  // El "caso" igual se auto-llena desde "Buscar caso"; los demás van vacíos (el backend los acepta null).
+  esUuidOpcional(field: Field): boolean {
+    return field.type === 'uuid' && !field.required
+      && (field.location === 'body' || field.location === 'query');
   }
 
   private rank(item: Operation): number {

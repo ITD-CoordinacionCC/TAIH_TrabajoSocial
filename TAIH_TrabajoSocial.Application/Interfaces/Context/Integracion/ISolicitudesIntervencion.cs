@@ -10,4 +10,5 @@ public interface ISolicitudesIntervencion
     Task<SolicitudIntervencionResultadoEntity?> Registrar(SolicitudIntervencionRequest req);
     Task<SolicitudIntervencionEntity?> GetPorFolio(string folio);
     Task<List<SolicitudIntervencionEntity>> GetTodas(string? estado);   // bandeja
+    Task<SolicitudIntervencionResultadoEntity?> ActualizarEstado(string folio, ActualizarEstadoSolicitudRequest req);  // #3
 }

@@ -49,6 +49,7 @@ public static class StoredProcedures
     public const string PostSolicitudIntervencion = "post_solicitud_intervencion";
     public const string GetSolicitudIntervencionPorFolio = "get_solicitud_intervencion_x_folio";
     public const string GetSolicitudesIntervencion = "get_solicitudes_intervencion";
+    public const string PatchSolicitudIntervencionEstado = "patch_solicitud_intervencion_estado";
     public const string PostAvisoExterno = "post_aviso_externo";
     public const string GetAvisosExternos = "get_avisos_externos";
 
