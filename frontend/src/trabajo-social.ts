@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -279,6 +279,20 @@ export class TrabajoSocialApp {
   readonly caseResults = signal<Row[] | null>(null);
   readonly caseMessage = signal('');
   readonly caseLoading = signal(false);
+  // Lista completa de casos (para elegir sin escribir el ID) + filtro de texto.
+  readonly allCases = signal<Row[] | null>(null);
+  readonly allCasesLoading = signal(false);
+  readonly caseFilter = signal('');
+  readonly filteredCases = computed(() => {
+    const list = this.allCases() ?? [];
+    const q = this.caseFilter().trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(r =>
+      String(r['pacienteNombre'] ?? '').toLowerCase().includes(q) ||
+      String(r['pacienteCurp'] ?? '').toLowerCase().includes(q) ||
+      String(r['episodio'] ?? '').toLowerCase().includes(q) ||
+      String(r['idPaciente'] ?? '').includes(q));
+  });
   readonly token = signal('');
   readonly mobileNav = signal(false);
   readonly notificaciones = signal<Notificacion[]>([]);   // tiempo real (SignalR)
@@ -423,6 +437,26 @@ export class TrabajoSocialApp {
       if (identity === this.token()) this.caseMessage.set(await this.describeError(error));
     } finally {
       this.caseLoading.set(false);
+    }
+  }
+
+  // Carga la lista completa de casos (con datos de paciente) al abrir el diálogo.
+  async loadAllCases(): Promise<void> {
+    if (this.allCasesLoading()) return;
+    this.allCasesLoading.set(true);
+    this.caseMessage.set('');
+    const identity = this.token();
+    try {
+      const response = await firstValueFrom(this.http.get<ApiResponse>('/api/casos', {
+        headers: this.headers(),
+      }).pipe(takeUntilDestroyed(this.destroyRef)));
+      const rows = unwrap(response);
+      this.connection.set('online');
+      if (identity === this.token()) this.allCases.set(Array.isArray(rows) ? rows : rows ? [rows] : []);
+    } catch (error) {
+      if (identity === this.token()) this.caseMessage.set(await this.describeError(error));
+    } finally {
+      this.allCasesLoading.set(false);
     }
   }
 

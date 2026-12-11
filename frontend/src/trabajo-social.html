@@ -39,7 +39,7 @@
     <main id="contenido">
       <section class="page-heading">
         <h1>{{ title }}</h1>
-        <button type="button" class="secondary" (click)="caseDialog.showModal()">Buscar caso</button>
+        <button type="button" class="secondary" (click)="caseDialog.showModal(); loadAllCases()">Buscar caso</button>
       </section>
       @if (caseUuid()) {
         <div class="case-context"><span>Caso seleccionado <strong>{{ caseUuid() }}</strong></span>
@@ -166,18 +166,49 @@
 
 <dialog #caseDialog aria-labelledby="case-title">
   <div class="dialog-title"><h2 id="case-title">Buscar caso</h2><button type="button" class="ghost close" aria-label="Cerrar" (click)="caseDialog.close()">×</button></div>
-  <form #caseForm="ngForm" (ngSubmit)="caseForm.valid && findCases()" class="case-search">
-    <label><span>ID del paciente</span><input type="number" name="patientId" [(ngModel)]="patientId" min="1" step="1" required></label>
-    <button type="submit" class="primary" [disabled]="caseLoading() || !caseForm.valid">{{ caseLoading() ? 'Buscando…' : 'Buscar' }}</button>
-  </form>
+
+  <label class="case-search"><span>Filtrar por nombre, CURP o episodio</span>
+    <input type="search" [value]="caseFilter()" (input)="caseFilter.set($any($event.target).value)" placeholder="Escribe para filtrar…">
+  </label>
+
   @if (caseMessage()) { <p role="alert" class="notice error">{{ caseMessage() }}</p> }
-  @if (caseResults(); as cases) {
-    @for (row of cases; track $index) {
-      <div class="case-result"><div><strong>{{ display(row['estado']) }}</strong><small>{{ display(row['uuid']) }}</small></div>
-        <button type="button" class="secondary" (click)="selectCase(row); caseDialog.close()">Seleccionar</button>
-      </div>
-    } @empty { <p>No hay casos para este paciente.</p> }
+
+  @if (allCasesLoading()) { <p>Cargando casos…</p> }
+  @else {
+    <div class="case-list">
+      @for (row of filteredCases(); track $index) {
+        <div class="case-result"><div>
+            <strong>{{ display(row['pacienteNombre']) }}</strong>
+            <small>CURP: {{ display(row['pacienteCurp']) }} · Sexo: {{ display(row['pacienteSexo']) }}</small>
+            <small>Derechohabiencia: {{ display(row['derechohabienciaInstitucion']) }} ({{ display(row['derechohabienciaEstado']) }})</small>
+            <small>Caso {{ display(row['estado']) }} · Episodio: {{ display(row['episodio']) }}</small>
+            <small>ID {{ display(row['idPaciente']) }} · {{ display(row['uuid']) }}</small>
+          </div>
+          <button type="button" class="secondary" (click)="selectCase(row); caseDialog.close()">Seleccionar</button>
+        </div>
+      } @empty { <p>No hay casos registrados todavía.</p> }
+    </div>
   }
+
+  <details class="case-manual">
+    <summary>Buscar por ID de paciente</summary>
+    <form #caseForm="ngForm" (ngSubmit)="caseForm.valid && findCases()" class="case-search">
+      <label><span>ID del paciente</span><input type="number" name="patientId" [(ngModel)]="patientId" min="1" step="1" required></label>
+      <button type="submit" class="primary" [disabled]="caseLoading() || !caseForm.valid">{{ caseLoading() ? 'Buscando…' : 'Buscar' }}</button>
+    </form>
+    @if (caseResults(); as cases) {
+      @for (row of cases; track $index) {
+        <div class="case-result"><div>
+            <strong>{{ display(row['pacienteNombre']) }}</strong>
+            <small>CURP: {{ display(row['pacienteCurp']) }} · Sexo: {{ display(row['pacienteSexo']) }}</small>
+            <small>Caso {{ display(row['estado']) }} · Episodio: {{ display(row['episodio']) }}</small>
+            <small>{{ display(row['uuid']) }}</small>
+          </div>
+          <button type="button" class="secondary" (click)="selectCase(row); caseDialog.close()">Seleccionar</button>
+        </div>
+      } @empty { <p>No hay casos para este paciente.</p> }
+    }
+  </details>
 </dialog>
 
 <dialog #detail aria-labelledby="detail-title" class="detail-dialog">

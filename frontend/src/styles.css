@@ -104,8 +104,13 @@ dialog::backdrop { background: #11263380; }
 button.close { min-height: 30px; padding: 2px 8px; font-size: 23px; line-height: 1; }
 dialog form { margin-top: 16px; }
 .case-search { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
-.case-result { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; }
-.case-result small { display: block; overflow-wrap: anywhere; }
+.case-result { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid #eef0f3; }
+.case-result small { display: block; overflow-wrap: anywhere; color: #5b6472; }
+.case-list { max-height: 48vh; overflow-y: auto; margin-top: 8px; }
+.case-list .case-result:first-child { border-top: 0; }
+.case-manual { margin-top: 14px; border-top: 1px solid #eef0f3; padding-top: 10px; }
+.case-manual summary { cursor: pointer; color: #2a7d6f; font-weight: 600; }
+.case-manual .case-search { margin-top: 10px; }
 .detail-dialog { width: min(92vw, 720px); }
 dl { display: grid; grid-template-columns: minmax(110px, 1fr) 2fr; font-size: 14px; }
 dt, dd { padding: 8px 0; border-bottom: 1px solid var(--line); }

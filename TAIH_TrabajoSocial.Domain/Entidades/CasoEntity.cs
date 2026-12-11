@@ -10,4 +10,12 @@ public class CasoEntity
     public Guid? Responsable { get; set; }
     public DateTime FechaApertura { get; set; }
     public DateTime? FechaCierre { get; set; }
+
+    // Datos del paciente (para mostrarlos al buscar caso).
+    public string? PacienteNombre { get; set; }
+    public string? PacienteCurp { get; set; }
+    public DateTime? PacienteFechaNacimiento { get; set; }
+    public string? PacienteSexo { get; set; }
+    public string? DerechohabienciaInstitucion { get; set; }
+    public string? DerechohabienciaEstado { get; set; }
 }
