@@ -1,35 +1,58 @@
 namespace TAIH_TrabajoSocial.Domain;
 
-// Integración con Almacén para equipo de egreso (CU-18/CU-19). PROVISIONAL:
-// basado en lo acordado; se ajusta cuando Almacén mande su contrato de rutas/campos.
+// Integración con Almacén para equipo de egreso (CU-18/CU-19).
+// Contrato de Almacén: SIN envoltura JSON:API (body y respuesta planos).
 
-// TS -> Almacén: solicitar equipo para el egreso del paciente.
+// TS -> Almacén: crear solicitud de equipo.
 public class SolicitudEquipoRequest
 {
+    public string? FolioReferencia { get; set; }          // prefijo "TS-", máx 100, único por plan
+    public Guid PacienteUuid { get; set; }                // el de Expediente
+    public string? FechaRequerida { get; set; }           // ISO 8601 CON zona, ej. 2026-12-20T10:00:00-06:00
+    public IndicacionClinicaDto? IndicacionClinica { get; set; }
+    public ReceptorDto? ReceptorPrevisto { get; set; }
+    public List<PartidaEquipoDto> Partidas { get; set; } = new();   // 1-20 claves, cantidad 1-100
+}
+
+public class IndicacionClinicaDto
+{
+    public Guid? PersonalUuid { get; set; }               // clínico que indica
+    public string? Referencia { get; set; }               // máx 200; NO mandar diagnósticos ni expediente
+}
+
+public class ReceptorDto
+{
+    public string? Nombre { get; set; }                   // máx 200
+    public string? Relacion { get; set; }                 // máx 50 (ej. HIJA)
+}
+
+public class PartidaEquipoDto
+{
+    public string? ClaveEquipo { get; set; }              // ej. ALM-EQ-SILLA-TS
+    public int Cantidad { get; set; }
+}
+
+// Respuesta de Almacén (creación y consulta usan el MISMO contrato, plano).
+// Campos no usados por nosotros (equipos, reservas) se ignoran al deserializar.
+public class SeguimientoEquipoDto
+{
+    public Guid SolicitudId { get; set; }
+    public string? FolioSolicitud { get; set; }           // lo que guardamos en el plan de egreso
+    public string? FolioReferencia { get; set; }
     public Guid PacienteUuid { get; set; }
-    public string? FolioReferencia { get; set; }      // "TS-...", evita duplicados
-    public string? TipoEquipo { get; set; }           // OXIGENO, RESPIRADOR, CAMA, SILLA_RUEDAS...
-    public int Cantidad { get; set; } = 1;
-    public Guid? IndicadoPor { get; set; }            // personalUuid clínico que lo indica
-    public DateTime? FechaRequerida { get; set; }
-    public string? Observaciones { get; set; }
+    public string? Estado { get; set; }                   // SOLICITADO/AUTORIZADO/ENTREGADO_PARCIAL/ENTREGADO/DEVUELTO_PARCIAL/DEVUELTO/RECHAZADO/CANCELADO
+    public string? Motivo { get; set; }                   // última decisión; NO es resolución clínica
+    public string? FechaRequerida { get; set; }
+    public List<PartidaSeguimientoDto> Partidas { get; set; } = new();
 }
 
-// Respuesta al crear: el folio de Almacén que guardamos en el plan de egreso.
-public class SolicitudEquipoCreadaDto
+// Cantidades acumuladas por partida. pendiente = solicitada - entregada (no es "sin devolver").
+public class PartidaSeguimientoDto
 {
-    public string? FolioSolicitud { get; set; }
-    public string? Estado { get; set; }               // SOLICITADO al crear
-}
-
-// Estado que consultamos para marcar el apoyo como entregado/pendiente.
-public class EstadoEquipoDto
-{
-    public string? FolioSolicitud { get; set; }
-    public string? Estado { get; set; }               // SOLICITADO/AUTORIZADO/ENTREGADO/PENDIENTE/DEVUELTO/RECHAZADO
-    public string? NumeroInventario { get; set; }
-    public string? RecibidoPor { get; set; }
-    public DateTime? FechaEntrega { get; set; }
-    public DateTime? FechaPrevistaDevolucion { get; set; }
-    public string? Motivo { get; set; }               // motivo de pendiente o rechazo
+    public string? ClaveEquipo { get; set; }
+    public int Solicitada { get; set; }
+    public int Autorizada { get; set; }
+    public int Entregada { get; set; }
+    public int Pendiente { get; set; }
+    public int Devuelta { get; set; }
 }

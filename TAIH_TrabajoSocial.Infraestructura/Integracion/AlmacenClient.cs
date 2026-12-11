@@ -6,8 +6,8 @@ using TAIH_TrabajoSocial.Domain;
 
 namespace TAIH_TrabajoSocial.Infraestructura.Integracion;
 
-// Cliente hacia Almacén (equipo de egreso). Token de servicio de Seguridad.
-// Rutas PROVISIONALES (ajustar cuando Almacén publique su contrato). Degrada a null.
+// Cliente hacia Almacén (equipo de egreso). Contrato de Almacén: body/respuesta PLANOS (sin JSON:API).
+// Token de servicio de Seguridad en Bearer. Degrada a null si Almacén no responde.
 public class AlmacenClient : IAlmacenClient
 {
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
@@ -20,37 +20,31 @@ public class AlmacenClient : IAlmacenClient
         _token = token;
     }
 
-    public async Task<SolicitudEquipoCreadaDto?> SolicitarEquipo(SolicitudEquipoRequest req)
+    public async Task<SeguimientoEquipoDto?> SolicitarEquipo(SolicitudEquipoRequest req)
     {
         try
         {
-            var sobre = new SobreUno<SolicitudEquipoRequest>
+            using var msg = new HttpRequestMessage(HttpMethod.Post, "/api/solicitudes-equipo")
             {
-                Data = new SobreData<SolicitudEquipoRequest> { Type = "solicitudEquipo", Attributes = req }
-            };
-            using var msg = new HttpRequestMessage(HttpMethod.Post, "/api/externa/v1/solicitudes-equipo")
-            {
-                Content = JsonContent.Create(sobre, options: Web)
+                Content = JsonContent.Create(req, options: Web)   // plano, sin sobre
             };
             Autorizar(msg);
             using var resp = await _http.SendAsync(msg);
-            if (!resp.IsSuccessStatusCode) return null;
-            var r = await resp.Content.ReadFromJsonAsync<SobreUno<SolicitudEquipoCreadaDto>>(Web);
-            return r?.Data?.Attributes;
+            if (!resp.IsSuccessStatusCode) return null;            // 409 = ref repetida con otro contenido, etc.
+            return await resp.Content.ReadFromJsonAsync<SeguimientoEquipoDto>(Web);
         }
         catch { return null; }   // Almacén no disponible
     }
 
-    public async Task<EstadoEquipoDto?> ConsultarEquipo(string folio)
+    public async Task<SeguimientoEquipoDto?> ConsultarEquipo(string folioSolicitud)
     {
         try
         {
-            using var msg = new HttpRequestMessage(HttpMethod.Get, $"/api/externa/v1/solicitudes-equipo/{folio}");
+            using var msg = new HttpRequestMessage(HttpMethod.Get, $"/api/solicitudes-equipo/{folioSolicitud}");
             Autorizar(msg);
             using var resp = await _http.SendAsync(msg);
             if (!resp.IsSuccessStatusCode) return null;
-            var r = await resp.Content.ReadFromJsonAsync<SobreUno<EstadoEquipoDto>>(Web);
-            return r?.Data?.Attributes;
+            return await resp.Content.ReadFromJsonAsync<SeguimientoEquipoDto>(Web);
         }
         catch { return null; }
     }
