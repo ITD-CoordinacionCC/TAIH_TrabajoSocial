@@ -30,6 +30,7 @@ public class FakeRepositoryWrite : IRepositoryWrite
     public IValoraciones Valoraciones => throw new NotImplementedException();
     public IEstudios Estudios => throw new NotImplementedException();
     public ISolicitudesIntervencion SolicitudesIntervencion => throw new NotImplementedException();
+    public IAvisosExternos AvisosExternos => throw new NotImplementedException();
     public IEmpleadosEscritura Empleados => throw new NotImplementedException();
     public IOrganizacionEscritura Organizacion => throw new NotImplementedException();
     public IJornadaEscritura Jornada => throw new NotImplementedException();

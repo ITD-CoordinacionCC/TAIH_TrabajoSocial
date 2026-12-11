@@ -7,4 +7,5 @@ public class CitaDto
     public DateTime Fecha { get; set; }
     public string? Especialidad { get; set; }
     public bool Asistio { get; set; }
+    public string? Estado { get; set; }   // estado de la cita en Consulta Externa (AGENDADA, ATENDIDA, CANCELADA...)
 }

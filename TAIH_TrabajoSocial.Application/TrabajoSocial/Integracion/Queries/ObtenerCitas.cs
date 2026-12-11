@@ -3,14 +3,15 @@ using TAIH_TrabajoSocial.Domain;
 
 namespace TAIH_TrabajoSocial.Application;
 
-// CU-35 — Recibir/consultar las citas del paciente (las expone Consulta Externa).
-public record ObtenerCitasQuery(int IdPaciente) : IRequest<List<CitaDto>>;
+// CU-35 — consultar las citas del paciente (las expone Consulta Externa).
+// Consumo REAL vía IConsultaExternaClient (antes era stub simulado).
+public record ObtenerCitasQuery(Guid PacienteUuid) : IRequest<List<CitaDto>>;
 
 public class ObtenerCitasHandler : IRequestHandler<ObtenerCitasQuery, List<CitaDto>>
 {
-    private readonly IIntegracionExterna _ext;
-    public ObtenerCitasHandler(IIntegracionExterna ext) => _ext = ext;
+    private readonly IConsultaExternaClient _ce;
+    public ObtenerCitasHandler(IConsultaExternaClient ce) => _ce = ce;
 
     public Task<List<CitaDto>> Handle(ObtenerCitasQuery request, CancellationToken ct)
-        => _ext.ObtenerCitas(request.IdPaciente);
+        => _ce.ObtenerCitas(request.PacienteUuid);
 }

@@ -27,10 +27,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     {
         if (!string.IsNullOrWhiteSpace(authority))
         {
-            // Camino estándar: JwtBearer baja y rota el JWKS solo a partir del discovery.
-            options.Authority = authority;
-            options.RequireHttpsMetadata = false;   // en dev/docker vamos por http
+            // Camino recomendado por Seguridad: con Authority baja y rota el JWKS solo.
+            options.Authority = authority;              // ej. http://localhost:5089
+            options.RequireHttpsMetadata = false;       // en dev/docker vamos por http
         }
+        options.MapInboundClaims = false;   // conserva "sub", "rol", "modulo" tal cual (contrato SEG)
 
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -39,7 +40,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
             RoleClaimType = "rol",   // los roles vienen en el claim "rol" (ej. TS_TRABAJADOR_SOCIAL)
-            ValidAlgorithms = new[] { SecurityAlgorithms.RsaSha256 }    // solo RS256
+            NameClaimType = "sub",   // el identificador del usuario va en "sub"
+            ValidAlgorithms = new[] { SecurityAlgorithms.RsaSha256 },   // solo RS256 (no HS256 ni none)
+            ClockSkew = TimeSpan.FromSeconds(30)                        // tolerancia máx. del contrato
         };
 
         // Si Seguridad solo nos da el JWKS crudo (sin discovery), resolvemos las llaves a mano.
