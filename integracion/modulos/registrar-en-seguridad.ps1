@@ -70,9 +70,11 @@ foreach ($c in $clientes) {
 }
 
 # Quirófano ya no da tokens propios: su personal son usuarios de Seguridad con roles QX_*.
-# Esta cuenta es de prueba; su personalUuid es el de un médico del personal de ejemplo de TS.
+# Esta cuenta es de prueba; si TS ya está arriba, su personalUuid es el del médico de ejemplo de TS.
 $usuario = 'qx.prueba'
 $roles = [ordered]@{ JEFE = 'Jefe de quirofano'; CIRUJANO = 'Cirujano'; ANESTESIOLOGO = 'Anestesiologo'; ENFERMERIA = 'Enfermeria quirurgica' }
+$medico = try { @((Invoke-RestMethod 'http://localhost:5080/api/personal?rol=MEDICO' -TimeoutSec 10).data)[0].attributes.personalUuid } catch { '' }
+if (-not $medico) { $medico = [guid]::NewGuid().ToString() }
 $pass = Leer-Env $salida 'QX_PRUEBA_PASSWORD'
 if (-not $pass) {
   foreach ($rol in $roles.Keys) {
@@ -81,7 +83,7 @@ if (-not $pass) {
   $b = New-Object byte[] 18; $g = [Security.Cryptography.RandomNumberGenerator]::Create(); $g.GetBytes($b); $g.Dispose()
   $pass = [Convert]::ToBase64String($b).Replace('+', 'x').Replace('/', 'y')
   try {
-    $null = Llamar '/api/usuarios' @{ personalUuid = 'b3ddf525-7a39-401d-8c8f-32e8ce34b2e0'; nombreUsuario = $usuario; password = $pass
+    $null = Llamar '/api/usuarios' @{ personalUuid = $medico; nombreUsuario = $usuario; password = $pass
       roles = @($roles.Keys | ForEach-Object { @{ modulo = 'QX'; codigo = $_ } }) } $cab
     Poner-Env $salida 'QX_PRUEBA_PASSWORD' $pass
   } catch {

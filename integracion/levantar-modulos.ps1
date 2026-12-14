@@ -128,6 +128,8 @@ $pasos = @{
     $d = Join-Path $Modulos 'TAIH_Imagenologia'
     & git -C $d submodule update --init --depth 1   # librería de Seguridad que usa su Dockerfile
     Crear-Env "$d\.env" @("POSTGRES_PASSWORD=$(Clave)", 'POSTGRES_PORT=5439', "SEGURIDAD_URL=${h}:5089")
+    # Su red fija (172.30.x) cae en el rango que Docker reparte solo y puede estar ocupada.
+    Poner "$d\.env" 'IMAGENOLOGIA_DOCKER_SUBNET' '10.230.27.0/24'; Poner "$d\.env" 'NGINX_PROXY_IP' '10.230.27.254'
     Compose @('-f', "$d\compose.yaml")
   }
   'urgencias' = {

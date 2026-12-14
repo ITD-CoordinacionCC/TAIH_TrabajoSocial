@@ -58,6 +58,10 @@ $fin = (Get-Date).AddSeconds(40)
 do { Start-Sleep 2; $d = Pedir GET "http://localhost:5080/api/trabajo-social/pacientes/$uuid/derechohabiencia" } until ($d.codigo -eq 200 -or (Get-Date) -gt $fin)
 Paso 'TS: la replica ya lo tiene' ($d.codigo -eq 200) "$($d.codigo) $($d.json.data.attributes.estado)"
 
+# El médico es uno del personal de TS; su UUID cambia en cada instalación.
+$medico = @((Pedir GET 'http://localhost:5080/api/personal?rol=MEDICO').json.data)[0].attributes.personalUuid
+Paso 'TS: hay un medico en el personal' ([bool]$medico) ''
+
 # 3. Piso: pedir cama, asignarla e ingresar.
 $ub = Pedir GET "http://localhost:5106/api/hospitalizaciones?pacienteUuid=$uuid"
 if (@($ub.json.data.attributes).Count -eq 0) {
@@ -106,7 +110,7 @@ if (-not (@($prog.json.data.attributes) | Where-Object { $_.pacienteUuid -eq $uu
   $tje = (Pedir POST 'http://localhost:5089/api/auth/login' $null @{ nombreUsuario = 'qx.prueba'; password = (Leer $secretos 'QX_PRUEBA_PASSWORD') }).json.data.attributes.accessToken
   $s = Pedir POST "$qx/api/externa/v1/solicitudes-cirugia" $tce @{ data = @{ type = 'solicitudCirugia'; attributes = @{
     moduloOrigen = 'CE'; folioReferencia = "CE-INTEG-$(Get-Date -Format HHmmss)"; claveOrigen = [guid]::NewGuid().ToString(); pacienteUuid = $uuid
-    medicoSolicitanteUuid = 'b3ddf525-7a39-401d-8c8f-32e8ce34b2e0'; claveProcedimiento = 'PRC-002'; diagnostico = 'PRUEBA INTEGRACION'; cie10 = 'K80.2'
+    medicoSolicitanteUuid = $medico; claveProcedimiento = 'PRC-002'; diagnostico = 'PRUEBA INTEGRACION'; cie10 = 'K80.2'
     tipoCirugia = 'ELECTIVA'; edadPaciente = 36; pacienteEmbarazada = $false; requiereSangre = $false } } }
   $fs = $s.json.data.attributes.folioSolicitud
   $hora = (Get-Date).AddHours(2); if ($hora.Date -ne (Get-Date).Date) { $hora = Get-Date -Hour 23 -Minute 30 -Second 0 }
@@ -122,9 +126,9 @@ foreach ($q in @(@('TS -> Piso', "$ts/paciente/$uuid/ubicacion"), @('TS -> Consu
   $x = Pedir GET $q[1]; $n = @($x.json.data).Count; Paso $q[0] ($x.codigo -eq 200 -and $n -ge 1) "$($x.codigo), $n registro(s)"
 }
 # Almacen: TS pide una silla de ruedas para el egreso y la vuelve a consultar por folio (idempotente por folioReferencia).
-$s = Pedir POST 'http://localhost:5080/api/equipo-egreso/form' $null @{ folioReferencia = 'TS-INTEG-0001'; pacienteUuid = $uuid; fechaRequerida = '2026-12-20T10:00:00-06:00'
+$s = Pedir POST 'http://localhost:5080/api/equipo-egreso/form' $null @{ folioReferencia = "TS-INTEG-$(Get-Date -Format yyyyMMdd)"; pacienteUuid = $uuid; fechaRequerida = "$((Get-Date).AddDays(5).ToString('yyyy-MM-dd'))T10:00:00-06:00"
   claveEquipo = 'ALM-EQ-SILLA-TS'; cantidad = 1; receptorNombre = 'Familiar Prueba'; receptorRelacion = 'HERMANO'; indicacionReferencia = 'PRUEBA INTEGRACION'
-  indicacionPersonalUuid = 'b3ddf525-7a39-401d-8c8f-32e8ce34b2e0' }
+  indicacionPersonalUuid = $medico }
 $fe = $s.json.data.attributes.folioSolicitud
 $x = Pedir GET "http://localhost:5080/api/equipo-egreso/$fe"; Paso 'TS -> Almacen (equipo de egreso)' ($fe -and $x.codigo -eq 200) "$($s.codigo)/$($x.codigo) $($x.json.data.attributes.estado)$(if (-not $fe) { $s.texto })"
 Write-Host ''

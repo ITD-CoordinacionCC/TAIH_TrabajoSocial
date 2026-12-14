@@ -22,11 +22,14 @@ todos con Docker y se conectan con TS dándole una **URL base por módulo**.
 3. Instala **Docker Desktop** (https://www.docker.com/products/docker-desktop/) con el backend WSL 2,
    ábrelo y espera a que diga *Engine running*.
 4. Comprueba: `docker version`.
+5. Si al correr un script sale *"la ejecución de scripts está deshabilitada en este sistema"*, permite los
+   locales una sola vez (no necesita administrador): `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+6. Instala **Git** y el **SDK de .NET 10** (Consulta Externa y Quirófano se publican antes de construir su
+   imagen). Comprueba con `git --version` y `dotnet --version`.
 
 ## 2. Levantar todos los módulos
 
-Necesitas también **Git** y el **SDK de .NET 10** (Consulta Externa y Quirófano se publican antes de
-construir su imagen). Abre Docker Desktop y, desde la raíz de este repo:
+Abre Docker Desktop y, desde la raíz de este repo:
 
 ```powershell
 .\integracion\clonar-modulos.ps1      # 0. clona (o actualiza) los repos de los demás en ..\TAIH_Modulos
@@ -94,6 +97,7 @@ Invoke-RestMethod "http://localhost:5107/api/externa/v1/cirugias?fecha=$(Get-Dat
 | `Falta QX_SEGURIDAD_URL en .env` | el `.env` de Quirófano es de antes: corre `levantar-modulos.ps1 -Modulo seguridad,quirofano` |
 | 401 de Quirófano en otra ruta | el token no es de la misma Seguridad que tiene en `QX_SEGURIDAD_URL` |
 | 403 de Quirófano | el token es bueno pero la cuenta no tiene el módulo o el rol que pide esa ruta |
+| `PERSONAL_NO_ENCONTRADO` | esa persona no está en el personal de tu TS; su UUID cambia en cada instalación (`GET /api/personal`) |
 | TS no muestra cirugías | `docker logs taih-ts-api` dice qué respondió Quirófano |
 
 ## 3. Usar un módulo que está en otra máquina

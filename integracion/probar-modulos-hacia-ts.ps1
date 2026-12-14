@@ -75,7 +75,8 @@ $secretos = Join-Path $Modulos 'secretos-integracion.env'
 $tj = (Pedir POST 'http://localhost:5089/api/auth/login' $null @{ nombreUsuario = 'qx.prueba'; password = (Leer $secretos 'QX_PRUEBA_PASSWORD') }).json.data.attributes.accessToken
 $tts = (Pedir POST 'http://localhost:5089/connect/token' $null "grant_type=client_credentials&client_id=ts-backend&client_secret=$(Leer $secretos 'TS_BACKEND_SECRET')").json.access_token
 $cx = @((Pedir GET "http://localhost:5107/api/externa/v1/cirugias?fecha=$(Get-Date -Format 'yyyy-MM-dd')" $tts).json.data.attributes | Where-Object { $_.pacienteUuid -eq $uuid })[0].folioCirugia
-$r = Pedir POST "http://localhost:5107/api/interna/cirugias/$cx/equipo" $tj @{ data = @{ type = 'integranteEquipo'; attributes = @{ personalUuid = 'b3ddf525-7a39-401d-8c8f-32e8ce34b2e0'; rol = 'CIRUJANO' } } }
+$medico = @((Pedir GET 'http://localhost:5080/api/personal?rol=MEDICO').json.data)[0].attributes.personalUuid   # cambia en cada instalación
+$r = Pedir POST "http://localhost:5107/api/interna/cirugias/$cx/equipo" $tj @{ data = @{ type = 'integranteEquipo'; attributes = @{ personalUuid = $medico; rol = 'CIRUJANO' } } }
 $yaEstaba = $r.codigo -eq 409 -and $r.texto -match 'INTEGRANTE_DUPLICADO'   # lo asigno una corrida anterior
 Paso 'Quirofano -> TS (personal del equipo)' ($yaEstaba -or ($r.codigo -eq 201 -and (Llamo-A-TS 'quirofano-api-1'))) "$($r.codigo) $(if ($yaEstaba) { 'ya estaba asignado' } else { $r.texto })"
 
