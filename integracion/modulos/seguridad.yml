@@ -1,0 +1,15 @@
+# Ajustes para correr Seguridad junto a los demás módulos (no modifica su repo):
+#  - API en 5089 (su compose publica 8080) y BD en 5435/5436 (5433/5434 son de Consulta Externa).
+#  - UrlPublica con host.docker.internal para que contenedores y navegador vean el mismo emisor/JWKS.
+services:
+  db-primaria:
+    ports: !override
+      - "127.0.0.1:5435:5432"
+  db-replica:
+    ports: !override
+      - "127.0.0.1:5436:5432"
+  api:
+    environment:
+      Jwt__UrlPublica: http://host.docker.internal:5089
+    ports: !override
+      - "127.0.0.1:5089:8080"

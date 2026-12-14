@@ -2,6 +2,8 @@
 
 Clean Architecture + **CQRS con MediatR** + **réplica** (lecturas → réplica, escrituras → primaria).
 
+**Conectar con los demás módulos (todos los módulos reales con Docker):** ver [integracion/README.md](integracion/README.md).
+
 Los flujos bajo `/api/trabajo-social` tienen una [guía de configuración, migraciones y rutas](db/trabajo-social/README.md).
 
 ## Proyectos

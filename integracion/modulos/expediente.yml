@@ -1,0 +1,10 @@
+# Expediente trae a Trabajo Social en modo Simulado por defecto: aquí se conecta al TS real
+# (derechohabiencia TS-A y personal TS-B) con su token de servicio de Seguridad.
+services:
+  api:
+    environment:
+      Integraciones__Derechohabiencia__Modo: Http
+      Integraciones__Derechohabiencia__BaseUrl: http://host.docker.internal:5080
+      Integraciones__Personal__Modo: Http
+      Integraciones__Personal__BaseUrl: http://host.docker.internal:5080
+      Integraciones__TokenServicio__Modo: Seguridad

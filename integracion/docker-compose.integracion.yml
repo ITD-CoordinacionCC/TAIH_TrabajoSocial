@@ -1,0 +1,32 @@
+# =====================================================================================
+#  Integración de Trabajo Social con los demás módulos del hospital.
+#
+#  Se usa ENCIMA del compose base (db/replica-setup/docker-compose.yml), que ya trae
+#  sqlprimary + sqlreplica + api + frontend. Aquí se le da a la API la URL base de cada
+#  módulo (Externa__*). Por defecto, los módulos levantados en esta misma máquina; para
+#  usar otra, pon su URL en integracion/.env (ver integracion/README.md).
+#
+#  Úsalo con:  .\integracion\levantar.ps1
+# =====================================================================================
+
+services:
+  api:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # para llegar a los módulos levantados en tu máquina
+    environment:
+      # ---- URL base de cada módulo ----
+      - Externa__ExpedienteUrl=${TS_URL_EXPEDIENTE:-http://host.docker.internal:5104}
+      - Externa__QuirofanoUrl=${TS_URL_QUIROFANO:-http://host.docker.internal:5107}
+      - Externa__PisoUrl=${TS_URL_PISO:-http://host.docker.internal:5106}
+      - Externa__ConsultaExternaUrl=${TS_URL_CONSULTA_EXTERNA:-http://host.docker.internal:5180}
+      - Externa__AlmacenUrl=${TS_URL_ALMACEN:-http://host.docker.internal:5110}
+      # Cuenta de servicio de TS en Consulta Externa (CE firma sus propios tokens; vacío = token de Seguridad)
+      - Externa__ConsultaExternaUsuario=${TS_CE_USUARIO:-}
+      - Externa__ConsultaExternaContrasena=${TS_CE_CONTRASENA:-}
+      # ---- Token de servicio (client_credentials contra Seguridad) ----
+      - Auth__TokenManual=${TS_TOKEN_MANUAL:-}
+      - Auth__TokenUrl=${TS_SEGURIDAD_TOKEN_URL:-http://host.docker.internal:5089/connect/token}
+      - Auth__ClientId=${TS_CLIENT_ID:-ts-backend}
+      - Auth__ClientSecret=${TS_CLIENT_SECRET:-}
+      # ---- Validación de tokens ENTRANTES (vacío = no se validan) ----
+      - Auth__Authority=${TS_SEGURIDAD_AUTHORITY:-}

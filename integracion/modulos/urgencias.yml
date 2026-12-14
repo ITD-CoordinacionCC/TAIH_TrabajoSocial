@@ -1,0 +1,8 @@
+# Urgencias con Mongo en otros puertos (Expediente ya usa 27017-27019).
+services:
+  mongo1:
+    ports: !override ["127.0.0.1:27117:27017"]
+  mongo2:
+    ports: !override ["127.0.0.1:27118:27018"]
+  mongo3:
+    ports: !override ["127.0.0.1:27119:27019"]

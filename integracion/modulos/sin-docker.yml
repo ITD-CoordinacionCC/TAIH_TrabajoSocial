@@ -1,0 +1,84 @@
+# Módulos que NO traen Docker en su repo: Piso Hospitalario y Farmacia (API + pantalla).
+# MODULOS = carpeta con los repos clonados; los *_SECRET salen de secretos-integracion.env.
+name: taih-modulos
+services:
+  piso-api:
+    build: &dotnet
+      context: ${MODULOS}/TAIH_PisoHospitalario
+      dockerfile: ${TS_REPO}/integracion/modulos/dotnet.Dockerfile
+      args: { PROYECTO: src/PisoHospitalario.API/PisoHospitalario.API.csproj, DLL: PisoHospitalario.API.dll }
+    environment:
+      Urls: http://+:5106
+      ASPNETCORE_URLS: http://+:5106
+      # BD propia (hospital_piso) dentro del SQL Server de TS, para no gastar otro GB de RAM.
+      ConnectionStrings__Principal: ${PISO_BD}
+      ConnectionStrings__Lectura: ${PISO_BD}
+      BaseDatos__CrearAlIniciar: "true"
+      BaseDatos__SembrarDatos: "true"
+      CuentaServicio__Modo: Seguridad
+      CuentaServicio__ClientId: piso
+      CuentaServicio__ClientSecret: ${PISO_SECRET}
+      Modulos__Seguridad__UrlBase: http://host.docker.internal:5089
+      Modulos__Seguridad__Modo: Http
+      Modulos__TrabajoSocial__UrlBase: http://host.docker.internal:5080
+      Modulos__TrabajoSocial__Modo: Http
+      Modulos__Expediente__UrlBase: http://host.docker.internal:5104
+      Modulos__Expediente__Modo: Http
+    ports: ["5106:5106"]
+    restart: unless-stopped
+  piso-web:
+    build:
+      context: ${MODULOS}/TAIH_PisoHospitalario/web
+      dockerfile: ${TS_REPO}/integracion/modulos/angular.Dockerfile
+    environment: { API_URL: "http://piso-api:5106" }
+    ports: ["5206:80"]
+    depends_on: [piso-api]
+    restart: unless-stopped
+
+  farmacia-api:
+    build:
+      context: ${MODULOS}/TAIH_Farmacias
+      dockerfile: ${TS_REPO}/integracion/modulos/dotnet.Dockerfile
+      args: { PROYECTO: src/Farmacia.Dispensacion.Api/Farmacia.Dispensacion.Api.csproj, DLL: Farmacia.Dispensacion.Api.dll }
+    environment:
+      ASPNETCORE_URLS: http://+:5109
+      UseInMemoryDatabase: "true"   # modo de demostración que documenta su README
+      Modulos__Seguridad__UrlBase: http://host.docker.internal:5089
+      Modulos__Seguridad__Modo: Http
+      CuentaServicio__ClientId: far-backend
+      CuentaServicio__ClientSecret: ${FAR_BACKEND_SECRET}
+      Modulos__TrabajoSocial__UrlBase: http://host.docker.internal:5080
+      Modulos__TrabajoSocial__Modo: Http
+    ports: ["5109:5109"]
+    restart: unless-stopped
+  farmacia-web:
+    build:
+      context: ${MODULOS}/TAIH_Farmacias
+      dockerfile: ${TS_REPO}/integracion/modulos/dotnet.Dockerfile
+      args: { PROYECTO: src/Farmacia.Web/Farmacia.Web.csproj, DLL: Farmacia.Web.dll }
+    environment:
+      ASPNETCORE_URLS: http://+:5209
+      Api__UrlBase: http://farmacia-api:5109
+      Api__BaseUrl: http://farmacia-api:5109
+    ports: ["5209:5209"]
+    depends_on: [farmacia-api]
+    restart: unless-stopped
+
+  # Banco de Sangre: su demo (datos en memoria) solo atiende peticiones del mismo equipo, por eso
+  # la pantalla comparte red con la API y le habla por 127.0.0.1. No intercambia datos con TS.
+  banco-api:
+    build:
+      context: ${MODULOS}/TAHI_BancoSangre
+      dockerfile: ${TS_REPO}/integracion/modulos/dotnet.Dockerfile
+      args: { PROYECTO: TAHI_BancoSangre/TAHI_BancoSangre.csproj, DLL: TAHI_BancoSangre.dll }
+    environment: { ASPNETCORE_URLS: "http://127.0.0.1:5108" }
+    ports: ["127.0.0.1:5208:80"]
+    restart: unless-stopped
+  banco-web:
+    build:
+      context: ${MODULOS}/TAHI_BancoSangre/frontend
+      dockerfile: ${TS_REPO}/integracion/modulos/angular.Dockerfile
+    environment: { API_URL: "http://127.0.0.1:5108" }
+    network_mode: service:banco-api
+    depends_on: [banco-api]
+    restart: unless-stopped

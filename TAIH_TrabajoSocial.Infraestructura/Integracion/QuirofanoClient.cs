@@ -25,16 +25,24 @@ public class QuirofanoClient : IQuirofanoClient
     {
         try
         {
-            using var req = new HttpRequestMessage(HttpMethod.Get, $"/api/externa/v1/cirugias?fecha={fecha}");
-            var tk = _token.GenerarTokenServicio();
-            if (!string.IsNullOrEmpty(tk))
-                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", tk);
-            using var resp = await _http.SendAsync(req);
+            var ruta = $"/api/externa/v1/cirugias?fecha={fecha}";
+            var resp = await Pedir(ruta, _token.GenerarTokenServicio());
+            // Quirófano aún no valida los tokens de Seguridad: mientras tanto publica el programa del día
+            // sin token (QX_PROGRAMA_SIN_TOKEN), pero responde 401 si le llega uno que no reconoce.
+            if (resp.StatusCode == System.Net.HttpStatusCode.Unauthorized) resp = await Pedir(ruta, null);
             if (!resp.IsSuccessStatusCode) return new();
             // Quirófano manda la lista DENTRO de attributes: { data: { type:"cirugias", attributes:[...] } }
             var sobre = await resp.Content.ReadFromJsonAsync<SobreUno<List<CirugiaDto>>>(Web);
             return sobre?.Data?.Attributes ?? new();
         }
         catch { return new(); }   // Quirófano no disponible
+    }
+
+    private async Task<HttpResponseMessage> Pedir(string ruta, string? token)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, ruta);
+        if (!string.IsNullOrEmpty(token))
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return await _http.SendAsync(req);
     }
 }
