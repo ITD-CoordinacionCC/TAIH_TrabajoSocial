@@ -4,7 +4,7 @@
 #   .\integracion\levantar-modulos.ps1 -Modulo farmacia      los que le piden datos a TS también se pueden
 #   .\integracion\levantar-modulos.ps1 -Modulo farmacia -Bajar   detiene sin borrar datos
 # No modifica el código de nadie: solo crea .env locales (ignorados por git) con claves al azar.
-# Orden: TS primero (.\integracion\levantar.ps1 e inicializar-bd.ps1), luego este.
+# Orden: clonar-modulos.ps1, TS (.\integracion\levantar.ps1 e inicializar-bd.ps1), luego este.
 param(
   [ValidateSet('seguridad', 'consulta-externa', 'quirofano', 'almacen', 'expediente', 'piso', 'farmacia', 'imagenologia', 'urgencias', 'banco-sangre')]
   [string[]]$Modulo = @('seguridad', 'consulta-externa', 'quirofano', 'almacen', 'expediente', 'piso'),
@@ -41,21 +41,27 @@ function Compose([string[]]$a) {
   if ($Bajar) { & docker compose @a stop } else { & docker compose @a up -d --build --quiet-pull }
   if ($LASTEXITCODE -ne 0) { throw "docker compose fallo ($LASTEXITCODE)" }
 }
-# La llave HS256 común (Consulta Externa la usa y Quirófano la acepta) es la del .env de CE.
 $envCe = Join-Path $Modulos 'TAIH_ConsultaExterna\.env'
 $secretos = Join-Path $Modulos 'secretos-integracion.env'
 
 $pasos = @{
   'seguridad' = {
     $d = Join-Path $Modulos 'TAIH_Seguridad'
-    if (-not (Test-Path "$d\secretos\jwt-privada.pem")) {
-      throw "Falta $d\secretos\jwt-privada.pem. Generala una vez (Git Bash): openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out secretos/jwt-privada.pem"
+    $pem = "$d\secretos\jwt-privada.pem"
+    if (-not (Test-Path $pem)) {   # la llave con la que Seguridad firma; openssl viene con Git
+      $null = New-Item -ItemType Directory -Force "$d\secretos"
+      $openssl = Join-Path ("$(& git --exec-path)" -replace '[\\/]mingw64[\\/].*$', '') 'usr\bin\openssl.exe'
+      if (-not (Test-Path $openssl)) { throw "No encontre openssl (viene con Git para Windows) en $openssl" }
+      & $openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out $pem 2>$null
+      if (-not (Test-Path $pem)) { throw "openssl no pudo crear $pem" }
+      Write-Host "  creada $pem"
     }
     Crear-Env "$d\.env" @("POSTGRES_PASSWORD=$(Clave)", "REPLICACION_PASSWORD=$(Clave)", "APP_DB_PASSWORD=$(Clave)",
       'BOOTSTRAP_ADMIN_USUARIO=admin.seg', 'BOOTSTRAP_ADMIN_PERSONAL_UUID=9c411fec-10ea-4288-8ea4-f578683085cd', "BOOTSTRAP_ADMIN_PASSWORD=$(Clave 16)aA1#")
     Compose @('-f', "$d\docker-compose.yml", '-f', "$ajustes\seguridad.yml")
     if (-not $Bajar) {
-      if (-not (Leer $secretos 'TS_BACKEND_SECRET')) { Start-Sleep 10; & (Join-Path $ajustes 'registrar-en-seguridad.ps1') -Modulos $Modulos }
+      Esperar 'http://localhost:5089/.well-known/jwks.json'
+      & (Join-Path $ajustes 'registrar-en-seguridad.ps1') -Modulos $Modulos
       Poner $envTs 'TS_SEGURIDAD_TOKEN_URL' "${h}:5089/connect/token"
     }
   }
@@ -69,6 +75,8 @@ $pasos = @{
     Publicar $d @('ConsultaExterna.Api', 'ConsultaExterna.Web')
     Push-Location $d; try { Compose @() } finally { Pop-Location }
     if (-not $Bajar) {
+      # Una base creada con una versión anterior no recibe sola los scripts nuevos.
+      Actualizar-Bd 'consultaexterna-db-principal-1' (Leer $envCe 'POSTGRES_USER') (Leer $envCe 'POSTGRES_DB') "SELECT to_regclass('solicitudes_cita') IS NULL" "$d\database\scripts\020-solicitudes-cita.sql"
       $cuenta = ((Leer $envCe 'USUARIOS_INICIALES') -split ';' | Where-Object { $_ -like 'ts.servicio|*' }) -split '\|'
       Poner $envTs 'TS_URL_CONSULTA_EXTERNA' "${h}:5180"
       Poner $envTs 'TS_CE_USUARIO' $cuenta[0]; Poner $envTs 'TS_CE_CONTRASENA' $cuenta[3]
@@ -77,12 +85,25 @@ $pasos = @{
   'quirofano' = {
     $d = Join-Path $Modulos 'TAIH_Quirofano'
     Crear-Env "$d\.env" @('QX_WEB_COOKIE_SOLO_HTTPS=false', 'QX_DB_USUARIO=qx_admin', "QX_DB_PASSWORD=$(Clave)", 'REPLICACION_USUARIO=qx_repl', "REPLICACION_PASSWORD=$(Clave)",
-      'QX_DB_API_USUARIO=qx_api', "QX_DB_API_PASSWORD=$(Clave)", "QX_JWT_LLAVE=$(Clave 44)", "QX_LLAVE_SERVICIO=$(Clave 44)", "QX_LLAVE_COMUN=$(Leer $envCe 'JWT_LLAVE_FIRMA')",
-      'QX_MODULOS_LLAVE_COMUN=CE,URG', 'QX_PROGRAMA_SIN_TOKEN=true', "QX_URL_TRABAJO_SOCIAL=${h}:5080", "QX_URL_EXPEDIENTE=${h}:5104", "QX_URL_ALMACEN=${h}:5110",
+      'QX_DB_API_USUARIO=qx_api', "QX_DB_API_PASSWORD=$(Clave)", "QX_URL_TRABAJO_SOCIAL=${h}:5080", "QX_URL_EXPEDIENTE=${h}:5104", "QX_URL_ALMACEN=${h}:5110",
       "QX_URL_PISO=${h}:5106", "QX_URL_FARMACIA=${h}:5109", "QX_URL_BANCO_SANGRE=${h}:5108", "QX_URL_IMAGENOLOGIA=${h}:5027")
+    # Desde el 12/dic/2026 Quirófano no da tokens (se quitó POST /api/auth/token): solo acepta los de Seguridad.
+    # Se escribe siempre, para que también sirva en un .env hecho con la versión anterior.
+    if (-not $Bajar) {
+      if (-not (Test-Path "$d\Quirofano.Api.Domain\Constantes\ContratoSeguridad.cs")) { throw 'tu copia de TAIH_Quirofano es anterior al cambio de tokens: corre .\integracion\clonar-modulos.ps1' }
+      $qx = Leer $secretos 'QX_WEB_SECRET'
+      if (-not $qx) { throw 'falta registrar Quirofano en Seguridad: corre primero .\integracion\levantar-modulos.ps1 -Modulo seguridad' }
+      Poner "$d\.env" 'QX_SEGURIDAD_URL' "${h}:5089"; Poner "$d\.env" 'QX_SEGURIDAD_CLIENT_ID' 'qx-web'
+      Poner "$d\.env" 'QX_SEGURIDAD_CLIENT_SECRET' $qx; Poner "$d\.env" 'QX_SEGURIDAD_REQUIERE_HTTPS' 'false'
+    }
     Publicar $d @('Quirofano.Api', 'Quirofano.Web')
     Push-Location $d; try { Compose @() } finally { Pop-Location }
-    if (-not $Bajar) { Poner $envTs 'TS_URL_QUIROFANO' "${h}:5107" }
+    if (-not $Bajar) {
+      $bd = @('quirofano-db-principal-1', (Leer "$d\.env" 'QX_DB_USUARIO'), $(if ($n = Leer "$d\.env" 'QX_DB_NOMBRE') { $n } else { 'quirofano' }))
+      Actualizar-Bd @bd "SELECT to_regclass('cuentas') IS NOT NULL" "$d\database\scripts\023_estandar_seguridad.sql"
+      Actualizar-Bd @bd "SELECT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='requisiciones_almacen' AND column_name='borrador_id')" "$d\database\scripts\024_almacen_solicitudes_insumos.sql"
+      Poner $envTs 'TS_URL_QUIROFANO' "${h}:5107"
+    }
   }
   'almacen' = {
     $d = Join-Path $Modulos 'TAIH_Almacen'
@@ -93,6 +114,7 @@ $pasos = @{
   }
   'expediente' = {
     $d = Join-Path $Modulos 'TAIH_ExpedienteClinico'
+    if (-not $Bajar) { & git -C $d submodule update --init externos/TAIH_Seguridad }   # la usa su Dockerfile
     Compose @('-f', "$d\docker-compose.yml", '-f', "$d\docker-compose.completo.yml", '-f', "$ajustes\expediente.yml")
     if (-not $Bajar) { Poner $envTs 'TS_URL_EXPEDIENTE' "${h}:5104" }
   }
@@ -123,20 +145,31 @@ $pasos = @{
     Compose @('-f', "$d\docker-compose.yml", '-f', "$ajustes\urgencias.yml")
   }
 }
-# El compose v2 de Almacén solo aplica parte de sus migraciones en una base nueva: aquí se aplican
-# las que faltan (003 a 026, en orden) y su seed de préstamo para TS. Solo la primera vez.
+function Esperar([string]$url, [int]$segundos = 120) {
+  $fin = (Get-Date).AddSeconds($segundos)
+  do { try { $null = Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 5; return } catch { Start-Sleep 2 } } until ((Get-Date) -gt $fin)
+  throw "no respondio $url en $segundos s"
+}
+# Aplica $archivo (en una transacción) solo si la consulta $falta responde que hace falta.
+function Actualizar-Bd([string]$contenedor, [string]$usuario, [string]$bd, [string]$falta, [string]$archivo) {
+  $r = "$(& docker exec $contenedor psql -U $usuario -d $bd -tAc $falta)".Trim()
+  if ($LASTEXITCODE -ne 0) { throw "no pude consultar la base de $contenedor" }
+  if ($r -ne 't') { return }
+  & docker cp $archivo "${contenedor}:/tmp/m.sql" 2>$null | Out-Null
+  & docker exec $contenedor psql -U $usuario -d $bd -v ON_ERROR_STOP=1 -q --single-transaction -f /tmp/m.sql | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "fallo $(Split-Path $archivo -Leaf)" }
+  Write-Host "  base actualizada: $(Split-Path $archivo -Leaf)"
+}
+# En una base nueva el compose de Almacén ya aplica sus migraciones; en una creada antes solo se agregan las
+# que le faltan. Los datos de préstamo para TS no los carga nadie: se cargan aquí.
 function Migrar-Almacen([string]$d) {
-  $psql = { param($sql) & docker exec taih-almacen-principal-1 psql -U almacen_admin -d hsp_almacen -tAc $sql }
-  if ("$(& $psql "SELECT to_regclass('almacen.solicitud_equipo')")".Trim()) { return }
-  $yaCompose = Get-Content "$d\compose.almacen-v2.yaml" | ForEach-Object { if ($_ -match 'Migraciones/(\S+?\.sql):') { $Matches[1] } }
-  $archivos = @(Get-ChildItem "$d\TAIH_Almacen.Api.Infraestructura\PostgreSql\Migraciones\*.sql" | Sort-Object Name |
-    Where-Object { $_.Name -match '^0\d\d_' -and $_.Name -notlike '00[12]_*' -and $yaCompose -notcontains $_.Name }) + @(Get-Item "$d\infra\postgres\v2\datos-prueba-prestamo-ts.sql")
-  foreach ($a in $archivos) {
-    & docker cp $a.FullName 'taih-almacen-principal-1:/tmp/m.sql' 2>$null | Out-Null
-    & docker exec taih-almacen-principal-1 psql -U almacen_admin -d hsp_almacen -v ON_ERROR_STOP=1 -q -f /tmp/m.sql | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "fallo la migracion $($a.Name)" }
+  $bd = @('taih-almacen-principal-1', 'almacen_admin', 'hsp_almacen')
+  $mig = "$d\TAIH_Almacen.Api.Infraestructura\PostgreSql\Migraciones"
+  if ("$(& docker exec $bd[0] psql -U $bd[1] -d $bd[2] -tAc "SELECT to_regclass('almacen.solicitud_equipo') IS NULL")".Trim() -eq 't') {
+    throw 'la base de Almacen es de una version muy anterior. Si no te importan sus datos: docker compose -p taih-almacen down -v, y vuelve a correr este paso'
   }
-  Write-Host "  Almacen: $($archivos.Count) scripts aplicados"
+  Actualizar-Bd @bd "SELECT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='requisicion_compra' AND column_name='operacion_reabasto')" "$mig\027_reabasto_partidas.sql"
+  Actualizar-Bd @bd "SELECT NOT EXISTS (SELECT 1 FROM almacen.articulo WHERE clave='ALM-EQ-SILLA-TS')" "$d\infra\postgres\v2\datos-prueba-prestamo-ts.sql"
 }
 
 function Publicar([string]$d, [string[]]$proyectos) {

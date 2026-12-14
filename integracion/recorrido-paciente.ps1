@@ -96,14 +96,14 @@ if ($b.codigo -eq 200) {
   } else { Paso 'CE: la cita ya existia' $true '' }
 }
 
-# 5. Quirofano: CE solicita la cirugia y un cirujano la programa para hoy.
+# 5. Quirofano: CE solicita la cirugia y un cirujano la programa para hoy. Los tokens los da Seguridad.
 $qx = 'http://localhost:5107'
 $hoy = Get-Date -Format 'yyyy-MM-dd'
-$prog = Pedir GET "$qx/api/externa/v1/cirugias?fecha=$hoy"
+$prog = Pedir GET "$qx/api/externa/v1/cirugias?fecha=$hoy" (Servicio 'ts-backend' 'TS_BACKEND_SECRET')
+Paso 'Quirofano acepta el token de TS' ($prog.codigo -eq 200) "$($prog.codigo) $(if ($prog.codigo -ne 200) { $prog.texto })"
 if (-not (@($prog.json.data.attributes) | Where-Object { $_.pacienteUuid -eq $uuid })) {
-  $tce = (Pedir POST "$qx/api/auth/token" $null "client_id=ts-prueba-ce&client_secret=$(Leer $secretos 'QX_TS_PRUEBA_CE_SECRET')").json.data.attributes
-  $tje = (Pedir POST "$qx/api/auth/token" $null "client_id=ts-cirujano&client_secret=$(Leer $secretos 'QX_TS_CIRUJANO_SECRET')").json.data.attributes
-  $tce = if ($tce.accessToken) { $tce.accessToken } else { $tce.token }; $tje = if ($tje.accessToken) { $tje.accessToken } else { $tje.token }
+  $tce = Servicio 'ce-backend' 'CE_BACKEND_SECRET'
+  $tje = (Pedir POST 'http://localhost:5089/api/auth/login' $null @{ nombreUsuario = 'qx.prueba'; password = (Leer $secretos 'QX_PRUEBA_PASSWORD') }).json.data.attributes.accessToken
   $s = Pedir POST "$qx/api/externa/v1/solicitudes-cirugia" $tce @{ data = @{ type = 'solicitudCirugia'; attributes = @{
     moduloOrigen = 'CE'; folioReferencia = "CE-INTEG-$(Get-Date -Format HHmmss)"; claveOrigen = [guid]::NewGuid().ToString(); pacienteUuid = $uuid
     medicoSolicitanteUuid = 'b3ddf525-7a39-401d-8c8f-32e8ce34b2e0'; claveProcedimiento = 'PRC-002'; diagnostico = 'PRUEBA INTEGRACION'; cie10 = 'K80.2'
