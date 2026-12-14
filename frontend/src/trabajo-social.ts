@@ -63,6 +63,16 @@ const integracionOps: Operation[] = [
     { name: 'trabajadorSocialUuid', location: 'body', type: 'uuid', required: false },
     { name: 'observaciones', location: 'body', type: 'string', required: false } ] },
   { base: '', path: 'externa/v1/avisos', method: 'GET', fields: [] },
+  // Consultas a OTROS módulos (TS hace de puente: Expediente, Piso, Consulta Externa, Quirófano)
+  { base: '', path: 'integracion/paciente/{pacienteUuid}/expediente', method: 'GET', fields: [
+    { name: 'pacienteUuid', location: 'path', type: 'uuid', required: true } ] },
+  { base: '', path: 'integracion/paciente/{pacienteUuid}/ubicacion', method: 'GET', fields: [
+    { name: 'pacienteUuid', location: 'path', type: 'uuid', required: true } ] },
+  { base: '', path: 'integracion/paciente/{pacienteUuid}/citas', method: 'GET', fields: [
+    { name: 'pacienteUuid', location: 'path', type: 'uuid', required: true } ] },
+  { base: '', path: 'integracion/cirugias', method: 'GET', fields: [
+    { name: 'fecha', location: 'query', type: 'date', required: false },
+    { name: 'pacienteUuid', location: 'query', type: 'uuid', required: false } ] },
   { base: '', path: 'personal', method: 'GET', fields: [
     { name: 'rol', location: 'query', type: 'string', required: false } ] },
   { base: '', path: 'equipo-egreso/{folio}', method: 'GET', fields: [
@@ -209,6 +219,7 @@ const groups = [
     ['externa', 'Avisos recibidos', 'flag'],
     ['personal', 'Personal por rol', 'users'],
     ['equipo-egreso', 'Equipo de egreso', 'clipboard'],
+    ['integracion', 'Consultar otros módulos', 'arrow'],
   ] },
   { title: 'Recursos Humanos', items: [
     ['empleados', 'Empleados', 'users'],
@@ -222,6 +233,10 @@ const actionLabels: Record<string, string> = {
   'POST donadores/{gestion}/resultados': 'Registrar resultado de donador',
   'PATCH solicitudes-intervencion/{folio}/estado': 'Atender / cambiar estado',
   'POST equipo-egreso/form': 'Solicitar equipo a Almacén',
+  'GET integracion/paciente/{pacienteUuid}/expediente': 'Ficha en Expediente Clínico',
+  'GET integracion/paciente/{pacienteUuid}/ubicacion': 'Ubicación en Piso',
+  'GET integracion/paciente/{pacienteUuid}/citas': 'Citas en Consulta Externa',
+  'GET integracion/cirugias': 'Programa de Quirófano',
   'GET empleados': 'Ver empleados',
   'POST empleados': 'Registrar personal',
   'PATCH empleados': 'Actualizar empleado',
@@ -381,15 +396,17 @@ export class TrabajoSocialApp {
 
   inputType(field: Field): string {
     if (field.type === 'date-time') return 'datetime-local';
+    if (field.type === 'date') return 'date';
     if (['int32', 'int64', 'number', 'double', 'float'].includes(field.type)) return 'number';
     return 'text';
   }
 
-  display(value: unknown): string {
+  // TS guarda en UTC sin zona; los otros módulos mandan su hora local sin zona (horaLocal).
+  display(value: unknown, horaLocal = false): string {
     if (value === undefined || value === null || value === '') return '—';
     if (typeof value === 'boolean') return value ? 'Sí' : 'No';
     if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
-      const utc = /(?:Z|[+-]\d\d:\d\d)$/i.test(value) ? value : value + 'Z';
+      const utc = /(?:Z|[+-]\d\d:\d\d)$/i.test(value) || horaLocal ? value : value + 'Z';
       const date = new Date(utc);
       if (!Number.isNaN(+date)) return date.toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
     }

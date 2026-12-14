@@ -42,7 +42,8 @@ public class Externa : IExterna
         => f is null ? null : new PacienteExternoVigenciaDto
         {
             Clave = f.Clave, Curp = f.Curp, Nombre = f.Nombre,
-            PrimerApellido = f.PrimerApellido, SegundoApellido = f.SegundoApellido,
+            // CE no admite null aquí; TS guarda el nombre completo en "nombre", sin apellidos separados.
+            PrimerApellido = f.PrimerApellido ?? "", SegundoApellido = f.SegundoApellido,
             FechaNacimiento = f.FechaNacimiento, Sexo = f.Sexo,
             VigenciaDerechos = new VigenciaDerechosDto { Vigente = f.Vigente, VigenteHasta = f.VigenteHasta }
         };

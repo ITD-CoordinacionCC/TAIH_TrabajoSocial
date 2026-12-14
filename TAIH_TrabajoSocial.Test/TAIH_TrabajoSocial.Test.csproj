@@ -25,6 +25,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TAIH_TrabajoSocial.Application\TAIH_TrabajoSocial.Application.csproj" />
     <ProjectReference Include="..\TAIH_TrabajoSocial.Domain\TAIH_TrabajoSocial.Domain.csproj" />
+    <ProjectReference Include="..\TAIH_TrabajoSocial.Infraestructura\TAIH_TrabajoSocial.Infraestructura.csproj" />
   </ItemGroup>
 
 </Project>

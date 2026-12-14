@@ -1,0 +1,14 @@
+# Almacén con los tokens reales de Seguridad (su modo local solo acepta tokens que él mismo emite)
+# y la cuenta de servicio de TS, que su appsettings todavía no trae.
+services:
+  api:
+    environment:
+      AccesoLocal__Habilitado: "false"
+      Seguridad__Url: http://host.docker.internal:5089
+      Seguridad__CuentasServicio__ts-backend__Modulo: TS
+      Seguridad__CuentasServicio__ts-backend__ModuloOrigen: TS
+      Seguridad__CuentasServicio__ts-backend__AreaId: 00000000-0000-4000-8000-000000005110
+      Seguridad__CuentasServicio__ts-backend__SolicitanteId: 55555555-5555-4555-8555-555555555555
+      Seguridad__CuentasServicio__ts-backend__Permisos__0: almacen.equipos.solicitar
+      Seguridad__CuentasServicio__ts-backend__Permisos__1: almacen.equipos.seguimiento
+      Seguridad__CuentasServicio__ts-backend__Permisos__2: almacen.equipos.cancelar

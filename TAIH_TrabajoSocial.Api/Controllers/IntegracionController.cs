@@ -36,4 +36,20 @@ public class IntegracionController : ControllerBase
     [HttpGet("paciente/{pacienteUuid:guid}/ubicacion")]          // CU-03/CU-06 (Piso, consumo REAL)
     public async Task<IActionResult> Ubicacion(Guid pacienteUuid)
         => Ok(JsonApi.Many("hospitalizacion", await _mediator.Send(new ObtenerUbicacionPacienteQuery(pacienteUuid))));
+
+    [HttpGet("paciente/{pacienteUuid:guid}/expediente")]         // CU-32 (Expediente Clínico, consumo REAL)
+    public async Task<IActionResult> Expediente(Guid pacienteUuid)
+    {
+        var dto = await _mediator.Send(new ObtenerPacienteExpedienteQuery(pacienteUuid));
+        return dto is null
+            ? NotFound(new { mensaje = "El paciente no existe en Expediente Clínico o Expediente no respondió." })
+            : Ok(JsonApi.One("pacienteExpediente", dto));
+    }
+
+    [HttpGet("cirugias")]                                        // CU-36 (Quirófano, consumo REAL)
+    public async Task<IActionResult> Cirugias([FromQuery] DateOnly? fecha, [FromQuery] Guid? pacienteUuid)
+    {
+        var dia = fecha ?? DateOnly.FromDateTime(DateTime.Now);
+        return Ok(JsonApi.Many("cirugia", await _mediator.Send(new ObtenerCirugiasDiaQuery(dia, pacienteUuid))));
+    }
 }
