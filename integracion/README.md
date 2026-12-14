@@ -22,13 +22,17 @@ todos con Docker y se conectan con TS dándole una **URL base por módulo**.
 3. Instala **Docker Desktop** (https://www.docker.com/products/docker-desktop/) con el backend WSL 2,
    ábrelo y espera a que diga *Engine running*.
 4. Comprueba: `docker version`.
+5. Si al correr un script sale *"la ejecución de scripts está deshabilitada en este sistema"*, permite los
+   locales una sola vez (no necesita administrador): `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+6. Instala **Git** y el **SDK de .NET 10** (Consulta Externa y Quirófano se publican antes de construir su
+   imagen). Comprueba con `git --version` y `dotnet --version`.
 
 ## 2. Levantar todos los módulos
 
-Los repos de los demás equipos van clonados junto a este, en `..\TAIH_Modulos\` (ramas en la sección 5).
 Abre Docker Desktop y, desde la raíz de este repo:
 
 ```powershell
+.\integracion\clonar-modulos.ps1      # 0. clona (o actualiza) los repos de los demás en ..\TAIH_Modulos
 .\integracion\levantar.ps1            # 1. TS: 2 SQL Server + API + pantalla
 .\integracion\inicializar-bd.ps1      # 2. solo la primera vez: crea la BD y la réplica (10 a 15 min)
 .\integracion\levantar-modulos.ps1    # 3. Seguridad, Consulta Externa, Quirófano, Almacén, Expediente y Piso
@@ -36,8 +40,10 @@ Abre Docker Desktop y, desde la raíz de este repo:
 ```
 
 `levantar-modulos.ps1` no cambia el código de nadie: crea el `.env` que le falte a cada repo con claves
-aleatorias, registra las cuentas de servicio en Seguridad, aplica lo que falta en la BD de Almacén y le
+aleatorias, registra las cuentas en Seguridad, actualiza las bases creadas con una versión anterior y le
 pasa a TS las direcciones reales (`integracion\.env`). Con `-Bajar` los detiene sin borrar datos.
+
+Los módulos cambian seguido: **antes de probar, corre `clonar-modulos.ps1` y `levantar-modulos.ps1`**.
 
 Probar, en este orden (se puede repetir):
 
@@ -57,7 +63,7 @@ Al final `recorrido-paciente.ps1` imprime el UUID del paciente: pégalo en http:
 | Expediente | http://localhost:5105 | 5104 | cuenta de Seguridad |
 | Consulta Externa | http://localhost:5181 | 5180 | `recepcion.demo` / `medico.demo`, en `TAIH_ConsultaExterna\.env` |
 | Piso | http://localhost:5206 | 5106 | nombre y rol, sin contraseña |
-| Quirófano | http://localhost:5207 | 5107 | cuentas de `alta-cuenta.sh` |
+| Quirófano | http://localhost:5207 | 5107 | `qx.prueba` de Seguridad, contraseña `QX_PRUEBA_PASSWORD` en `TAIH_Modulos\secretos-integracion.env` |
 | Almacén | http://localhost:5210 | 5110 | cuenta de Seguridad |
 | Urgencias | http://localhost:5111 | 5111 | botones de acceso de prueba |
 | Farmacia | http://localhost:5209 | 5109 | guarda los datos en memoria: se reinicia vacía |
@@ -67,6 +73,33 @@ Al final `recorrido-paciente.ps1` imprime el UUID del paciente: pégalo en http:
 **La regla del paciente:** el `pacienteUuid` lo genera **Expediente** y todos usan ese. El paciente de los
 datos de ejemplo de TS (`11111111-…`) no existe en los demás módulos.
 
+### El token de Quirófano
+
+Quirófano **ya no tiene endpoint de tokens**: el 12/dic/2026 quitó `POST /api/auth/token`, `alta-cuenta.sh`
+y `QX_PROGRAMA_SIN_TOKEN`. Ahora solo acepta tokens de **Seguridad**:
+
+| Para qué | Dónde se pide | Con qué |
+|---|---|---|
+| Un módulo (TS, Consulta Externa…) | `POST http://localhost:5089/connect/token`, formulario con `grant_type=client_credentials`, `client_id` y `client_secret` | la cuenta del módulo: TS usa `ts-backend` |
+| Una persona (jefe, cirujano…) | `POST http://localhost:5089/api/auth/login`, JSON con `nombreUsuario` y `password` | un usuario con roles `QX_*` |
+
+`levantar-modulos.ps1` registra las dos cosas. Para ver si Quirófano acepta el token de TS:
+
+```powershell
+$s = (Get-Content ..\TAIH_Modulos\secretos-integracion.env | Where-Object { $_ -like 'TS_BACKEND_SECRET=*' }).Substring(18)
+$t = (Invoke-RestMethod http://localhost:5089/connect/token -Method Post -Body @{ grant_type='client_credentials'; client_id='ts-backend'; client_secret=$s }).access_token
+Invoke-RestMethod "http://localhost:5107/api/externa/v1/cirugias?fecha=$(Get-Date -Format yyyy-MM-dd)" -Headers @{ Authorization = "Bearer $t" }
+```
+
+| Si sale | Es porque |
+|---|---|
+| 401 o 404 en `http://localhost:5107/api/auth/token` | esa ruta ya no existe; el token se pide a Seguridad |
+| `Falta QX_SEGURIDAD_URL en .env` | el `.env` de Quirófano es de antes: corre `levantar-modulos.ps1 -Modulo seguridad,quirofano` |
+| 401 de Quirófano en otra ruta | el token no es de la misma Seguridad que tiene en `QX_SEGURIDAD_URL` |
+| 403 de Quirófano | el token es bueno pero la cuenta no tiene el módulo o el rol que pide esa ruta |
+| `PERSONAL_NO_ENCONTRADO` | esa persona no está en el personal de tu TS; su UUID cambia en cada instalación (`GET /api/personal`) |
+| TS no muestra cirugías | `docker logs taih-ts-api` dice qué respondió Quirófano |
+
 ## 3. Usar un módulo que está en otra máquina
 
 En `integracion\.env` pon su dirección, por ejemplo `TS_URL_PISO=http://192.168.x.x:5106`, y corre
@@ -74,7 +107,7 @@ En `integracion\.env` pon su dirección, por ejemplo `TS_URL_PISO=http://192.168
 
 Los secretos viven en `integracion\.env` y `TAIH_Modulos\secretos-integracion.env`. **No se suben a git.**
 
-## 4. Mapa de contratos (verificado contra el código de cada repo, 12/dic/2026)
+## 4. Mapa de contratos (verificado contra el código de cada repo, 14/dic/2026)
 
 ### Lo que TS consume
 
